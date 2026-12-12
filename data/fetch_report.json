@@ -1,6 +1,6 @@
 {
- "_време": "2026-12-12T18:50:48Z",
- "Premier League": "ОК: 379 мача (football-data.org)",
+ "_време": "2026-12-12T18:57:19Z",
+ "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 379 мача (football-data.org)",
  "Bundesliga": "ОК: 305 мача (football-data.org)",
@@ -53,10 +53,6 @@
   "Premier League: Everton - Fulham",
   "Premier League: Newcastle United - Sunderland",
   "Premier League: Tottenham Hotspur - Arsenal",
-  "Premier League: Fulham - Brentford",
-  "Premier League: Ipswich Town - Newcastle United",
-  "Premier League: Liverpool - Leeds United",
-  "Premier League: Manchester City - Chelsea",
   "Championship: Sheffield United - West Ham United",
   "Championship: Bolton Wanderers - Blackburn Rovers",
   "Championship: Bristol City - Swansea City",
@@ -81,6 +77,10 @@
   "Championship: Lincoln City - Stoke City",
   "Championship: Preston North End - Portsmouth",
   "Championship: Southampton - Burnley",
-  "La Liga: Alavés - Espanyol"
+  "La Liga: Alavés - Espanyol",
+  "La Liga: Real Racing Club de Santander - Deportivo La Coruña",
+  "La Liga: Rayo Vallecano - Levante",
+  "La Liga: Villarreal - Real Sociedad",
+  "La Liga: Barcelona - Celta Vigo"
  ]
 }
