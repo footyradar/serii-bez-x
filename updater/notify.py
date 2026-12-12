@@ -33,7 +33,7 @@ def digest():
             pot = f" · потенциал {round(u[3]*100)}%" if u[3] is not None else ""
             odd = f" · коеф. Х {s[5]}" if len(s) > 5 and s[5] else ""
             strk = f" · серия {s[2]}" if len(s) > 2 else ""
-            hh = datetime.fromisoformat(u[0]).replace(tzinfo=ZoneInfo("Europe/Sofia")).astimezone(ZoneInfo("Europe/Vienna")).strftime("%H:%M")
+            hh = u[0][11:16]          # времената в site.json вече са австрийски
             rows.append((hh, f"{hh} {t} {'дома срещу' if u[1] else 'гостува на'} {u[2]}{strk}{pot}{odd}"))
     print("днес играят твои отбори:", len(rows))
     if rows:

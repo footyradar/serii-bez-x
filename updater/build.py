@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import calc
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-TZ = ZoneInfo("Europe/Sofia")          # както „Часова разлика“ в Настройки (зимно UTC+2, лятно UTC+3)
+TZ = ZoneInfo("Europe/Vienna")         # австрийско време (зимно UTC+1, лятно UTC+2)
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 
 def days(iso): return (datetime.fromisoformat(iso.replace("Z", "+00:00")) - EPOCH).total_seconds() / 86400
