@@ -1,13 +1,13 @@
 {
- "_време": "2026-12-12T13:28:00Z",
- "Premier League": "ОК: 380 мача (football-data.org)",
- "Championship": "ОК: 549 мача (football-data.org)",
+ "_време": "2026-12-12T16:18:46Z",
+ "Premier League": "ОК: 377 мача (football-data.org)",
+ "Championship": "ОК: 545 мача (football-data.org)",
  "La Liga": "ОК: 379 мача (football-data.org)",
  "Bundesliga": "ОК: 306 мача (football-data.org)",
  "Serie A": "ОК: 380 мача (football-data.org)",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 305 мача (football-data.org)",
- "Primeira Liga": "ОК: 306 мача (football-data.org)",
+ "Primeira Liga": "ОК: 305 мача (football-data.org)",
  "Brasileirao": "ОК: 380 мача (football-data.org)",
  "fixtures.csv": "редове: 184, по Div: B1=9, D1=9, D2=9, E0=10, E1=12, E2=12, E3=12, F1=9, F2=9, G1=7, I1=10, I2=10, N1=8, P1=9, SC0=4, SC1=5, SC2=5, SC3=5, SP1=10, SP2=11, T1=9",
  "League One": "ОК: 204 мача, 12 предстоящи",
@@ -53,6 +53,9 @@
   "Premier League: Everton - Fulham",
   "Premier League: Newcastle United - Sunderland",
   "Premier League: Tottenham Hotspur - Arsenal",
+  "Premier League: Fulham - Brentford",
+  "Premier League: Ipswich Town - Newcastle United",
+  "Premier League: Liverpool - Leeds United",
   "Championship: Sheffield United - West Ham United",
   "Championship: Bolton Wanderers - Blackburn Rovers",
   "Championship: Bristol City - Swansea City",
@@ -78,9 +81,6 @@
   "Championship: Preston North End - Portsmouth",
   "Championship: Southampton - Burnley",
   "La Liga: Alavés - Espanyol",
-  "La Liga: Real Racing Club de Santander - Deportivo La Coruña",
-  "La Liga: Rayo Vallecano - Levante",
-  "La Liga: Villarreal - Real Sociedad",
-  "La Liga: Barcelona - Celta Vigo"
+  "La Liga: Real Racing Club de Santander - Deportivo La Coruña"
  ]
 }
