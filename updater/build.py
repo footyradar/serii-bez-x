@@ -123,45 +123,86 @@ def main(now=None):
     pred = sorted(pl.values(), key=lambda e: e[0])
     # прогнози за изхода (1-Х-2, голове) по Poisson модел + коефициенти на букмейкърите
     from math import exp, factorial
-    LG, TM = {}, {}
-    for m in ms:
-        if m["status"] == "FINISHED" and m.get("hg") is not None and m.get("ag") is not None:
-            L = LG.setdefault(m["league"], [0, 0, 0]); L[0] += m["hg"]; L[1] += m["ag"]; L[2] += 1
-            for t, f, g in ((m["home"], m["hg"], m["ag"]), (m["away"], m["ag"], m["hg"])):
-                x = TM.setdefault(t, [0, 0, 0]); x[0] += f; x[1] += g; x[2] += 1
+    def stats(msl):
+        LGx, TMx = {}, {}
+        for m in msl:
+            if m["status"] == "FINISHED" and m.get("hg") is not None and m.get("ag") is not None:
+                L = LGx.setdefault(m["league"], [0, 0, 0]); L[0] += m["hg"]; L[1] += m["ag"]; L[2] += 1
+                for t, f, g in ((m["home"], m["hg"], m["ag"]), (m["away"], m["ag"], m["hg"])):
+                    x = TMx.setdefault(t, [0, 0, 0]); x[0] += f; x[1] += g; x[2] += 1
+        return LGx, TMx
     def pois(l, k):
         return exp(-l) * l ** k / factorial(k)
-    def lam(t, lg_, home):
-        L = LG.get(lg_)
-        if not L or L[2] < 20:
+    def model(LGx, TMx, lg_, t, opp):
+        L = LGx.get(lg_)
+        if not L or L[2] < 20 or t not in TMx or opp not in TMx:
             return None
-        avg = (L[0] + L[1]) / (2 * L[2]); h_avg, a_avg = L[0] / L[2], L[1] / L[2]
-        return avg, h_avg, a_avg
+        avg = (L[0] + L[1]) / (2 * L[2]); h_avg, a_avg = L[0] / L[2], L[1] / L[2]; K = 4
+        att = lambda x: (TMx[x][0] + K * avg) / ((TMx[x][2] + K) * avg)
+        dfn = lambda x: (TMx[x][1] + K * avg) / ((TMx[x][2] + K) * avg)
+        lh = h_avg * att(t) * dfn(opp); la = a_avg * att(opp) * dfn(t)
+        ph = [[pois(lh, i) * pois(la, j) for j in range(9)] for i in range(9)]
+        z = sum(map(sum, ph)); ph = [[v / z for v in r] for r in ph]
+        m1 = sum(ph[i][j] for i in range(9) for j in range(9) if i > j); mx = sum(ph[i][i] for i in range(9))
+        ov = sum(ph[i][j] for i in range(9) for j in range(9) if i + j > 2); bt = sum(ph[i][j] for i in range(1, 9) for j in range(1, 9))
+        sc = sorted(((f"{i}:{j}", ph[i][j]) for i in range(9) for j in range(9)), key=lambda q: -q[1])[:3]
+        return m1, mx, 1 - m1 - mx, ov, bt, sc
+    LG, TM = stats(ms)
+    try:
+        ml = json.loads((DATA / "mp_log.json").read_text(encoding="utf-8"))
+    except Exception:
+        ml = {}
     mp = []
-    lim_p = (now.astimezone(TZ) + timedelta(days=8)).strftime("%Y-%m-%dT%H:%M")
     for t, d in T.items():
         for u in d["upcoming"]:
             if not u[1] or not (u[0] > now_d and u[0] < now_d + 8):
                 continue
-            opp = u[2]; lg_ = d["league"]; li = lam(t, lg_, True)
-            if not li or t not in TM or opp not in TM:
+            opp = u[2]; lg_ = d["league"]; r = model(LG, TM, lg_, t, opp)
+            if not r:
                 continue
-            avg, h_avg, a_avg = li; K = 4
-            def att(x): n_ = TM[x][2]; return (TM[x][0] + K * avg) / ((n_ + K) * avg)
-            def dfn(x): n_ = TM[x][2]; return (TM[x][1] + K * avg) / ((n_ + K) * avg)
-            lh = h_avg * att(t) * dfn(opp); la = a_avg * att(opp) * dfn(t)
-            ph = [[pois(lh, i) * pois(la, j) for j in range(9)] for i in range(9)]
-            z = sum(map(sum, ph)); ph = [[v / z for v in r] for r in ph]
-            m1 = sum(ph[i][j] for i in range(9) for j in range(9) if i > j); mx = sum(ph[i][i] for i in range(9)); m2 = 1 - m1 - mx
-            ov = sum(ph[i][j] for i in range(9) for j in range(9) if i + j > 2); bt = sum(ph[i][j] for i in range(1, 9) for j in range(1, 9))
-            sc = sorted(((f"{i}:{j}", ph[i][j]) for i in range(9) for j in range(9)), key=lambda q: -q[1])[:3]
+            m1, mx, m2, ov, bt, sc = r
             od = u[3].get("odds") or {}; bk = None
             if od.get("h") and od.get("d") and od.get("a"):
                 q = [1 / od["h"], 1 / od["d"], 1 / od["a"]]; sq = sum(q); bk = [v / sq for v in q]
             bl = [(m1 + bk[0]) / 2, (mx + bk[1]) / 2, (m2 + bk[2]) / 2] if bk else [m1, mx, m2]
-            mp.append([local(u[0]).strftime("%Y-%m-%dT%H:%M"), lg_, t, opp, [round(v, 3) for v in bl], [round(v, 3) for v in (m1, mx, m2)],
-                       [round(v, 3) for v in bk] if bk else None, round(ov, 3), round(bt, 3), [[a_, round(b_, 3)] for a_, b_ in sc]])
+            e = [local(u[0]).strftime("%Y-%m-%dT%H:%M"), lg_, t, opp, [round(v, 3) for v in bl], [round(v, 3) for v in (m1, mx, m2)],
+                 [round(v, 3) for v in bk] if bk else None, round(ov, 3), round(bt, 3), [[a_, round(b_, 3)] for a_, b_ in sc]]
+            mp.append(e)
+            k = f"{t}|{opp}|{e[0][:10]}"
+            old = ml.get(k)
+            ml[k] = e + [old[10] if old else None, old[11] if old else None, None]
     mp.sort(key=lambda e: e[0])
+    flag2 = DATA / "mp_retro.flag"
+    if not flag2.exists():
+        by_day = {}
+        for m in ms:
+            if m["status"] == "FINISHED" and m.get("hg") is not None and now_d - 21 <= m["date"] <= now_d:
+                by_day.setdefault(int(m["date"]), []).append(m)
+        for dd, lst in by_day.items():
+            LG0, TM0 = stats([x for x in ms if x["date"] < dd])
+            for m in lst:
+                k = f"{m['home']}|{m['away']}|{local(m['date']).strftime('%Y-%m-%d')}"
+                if k in ml:
+                    continue
+                r = model(LG0, TM0, m["league"], m["home"], m["away"])
+                if not r:
+                    continue
+                m1, mx, m2, ov, bt, sc = r; v = [round(m1, 3), round(mx, 3), round(m2, 3)]
+                ml[k] = [local(m["date"]).strftime("%Y-%m-%dT%H:%M"), m["league"], m["home"], m["away"], v, v, None, round(ov, 3), round(bt, 3),
+                         [[a_, round(b_, 3)] for a_, b_ in sc], "1" if m["hg"] > m["ag"] else "X" if m["hg"] == m["ag"] else "2", f'{m["hg"]}:{m["ag"]}', "R"]
+        flag2.write_text("done", encoding="utf-8")
+    cutm = (now.astimezone(TZ) - timedelta(days=60)).strftime("%Y-%m-%d"); cutm4 = (now.astimezone(TZ) - timedelta(days=4)).strftime("%Y-%m-%d")
+    for k in list(ml):
+        e = ml[k]
+        if not e[10]:
+            d0 = datetime.strptime(e[0][:10], "%Y-%m-%d")
+            r = next((x for x in fin.get((e[2], e[3]), []) if abs((datetime.strptime(x[0], "%Y-%m-%d") - d0).days) <= 2), None)
+            if r:
+                e[10] = "1" if r[1] > r[2] else "X" if r[1] == r[2] else "2"; e[11] = f"{r[1]}:{r[2]}"
+        if e[0][:10] < cutm or (not e[10] and e[0][:10] < cutm4):
+            del ml[k]
+    (DATA / "mp_log.json").write_text(json.dumps(ml, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    mph = sorted(([e[0], e[1], e[2], e[3], e[4], e[7], e[8], e[10], e[11], e[12] if len(e) > 12 else ""] for e in ml.values() if e[10]), key=lambda e: e[0])
     broken = [[local(date).strftime("%Y-%m-%dT00:00"), t, lg, n] for date, t, lg, n in calc.broken_streaks(ms, 5)][:500]
     lg = {}
     for m in raw:
@@ -191,7 +232,7 @@ def main(now=None):
     except Exception:
         pass
     site = dict(meta=dict(upd=now.astimezone(TZ).strftime("%d.%m.%Y %H:%M"), matches=len(ms), teams=len(T)),
-                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc, hist=hist, ph=ph, pred=pred, mp=mp)
+                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc, hist=hist, ph=ph, pred=pred, mp=mp, mph=mph)
     (DATA / "site.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
     print("site.json:", len(stat), "отбора,", len(broken), "счупени серии")
 
