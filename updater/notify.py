@@ -50,9 +50,9 @@ try:
 except Exception:
     print("няма стар файл – без известия (първо пускане)"); sys.exit(0)
 new = json.load(open("data/site.json", encoding="utf-8"))
-seen = {tuple(x[:2]) for x in old.get("broken", [])}
+seen = {(x[1], x[3]) for x in old.get("broken", [])}      # отбор + дължина на серията (не зависи от датата/часовата зона)
 own = {t.strip().lower() for t in os.environ.get("NTFY_TEAMS", "").split("|") if t.strip()}
-fresh = [x for x in new.get("broken", []) if tuple(x[:2]) not in seen and (x[3] >= MIN or x[1].lower() in own)]
+fresh = [x for x in new.get("broken", []) if (x[1], x[3]) not in seen and (x[3] >= MIN or x[1].lower() in own)]
 fresh.sort(key=lambda x: -x[3])
 print("нови счупени серии:", len(fresh))
 if not fresh:
