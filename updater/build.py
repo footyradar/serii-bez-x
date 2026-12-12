@@ -121,6 +121,47 @@ def main(now=None):
             del pl[k]
     (DATA / "pred_log.json").write_text(json.dumps(pl, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     pred = sorted(pl.values(), key=lambda e: e[0])
+    # прогнози за изхода (1-Х-2, голове) по Poisson модел + коефициенти на букмейкърите
+    from math import exp, factorial
+    LG, TM = {}, {}
+    for m in ms:
+        if m["status"] == "FINISHED" and m.get("hg") is not None and m.get("ag") is not None:
+            L = LG.setdefault(m["league"], [0, 0, 0]); L[0] += m["hg"]; L[1] += m["ag"]; L[2] += 1
+            for t, f, g in ((m["home"], m["hg"], m["ag"]), (m["away"], m["ag"], m["hg"])):
+                x = TM.setdefault(t, [0, 0, 0]); x[0] += f; x[1] += g; x[2] += 1
+    def pois(l, k):
+        return exp(-l) * l ** k / factorial(k)
+    def lam(t, lg_, home):
+        L = LG.get(lg_)
+        if not L or L[2] < 20:
+            return None
+        avg = (L[0] + L[1]) / (2 * L[2]); h_avg, a_avg = L[0] / L[2], L[1] / L[2]
+        return avg, h_avg, a_avg
+    mp = []
+    lim_p = (now.astimezone(TZ) + timedelta(days=8)).strftime("%Y-%m-%dT%H:%M")
+    for t, d in T.items():
+        for u in d["upcoming"]:
+            if not u[1] or not (u[0] > now_d and u[0] < now_d + 8):
+                continue
+            opp = u[2]; lg_ = d["league"]; li = lam(t, lg_, True)
+            if not li or t not in TM or opp not in TM:
+                continue
+            avg, h_avg, a_avg = li; K = 4
+            def att(x): n_ = TM[x][2]; return (TM[x][0] + K * avg) / ((n_ + K) * avg)
+            def dfn(x): n_ = TM[x][2]; return (TM[x][1] + K * avg) / ((n_ + K) * avg)
+            lh = h_avg * att(t) * dfn(opp); la = a_avg * att(opp) * dfn(t)
+            ph = [[pois(lh, i) * pois(la, j) for j in range(9)] for i in range(9)]
+            z = sum(map(sum, ph)); ph = [[v / z for v in r] for r in ph]
+            m1 = sum(ph[i][j] for i in range(9) for j in range(9) if i > j); mx = sum(ph[i][i] for i in range(9)); m2 = 1 - m1 - mx
+            ov = sum(ph[i][j] for i in range(9) for j in range(9) if i + j > 2); bt = sum(ph[i][j] for i in range(1, 9) for j in range(1, 9))
+            sc = sorted(((f"{i}:{j}", ph[i][j]) for i in range(9) for j in range(9)), key=lambda q: -q[1])[:3]
+            od = u[3].get("odds") or {}; bk = None
+            if od.get("h") and od.get("d") and od.get("a"):
+                q = [1 / od["h"], 1 / od["d"], 1 / od["a"]]; sq = sum(q); bk = [v / sq for v in q]
+            bl = [(m1 + bk[0]) / 2, (mx + bk[1]) / 2, (m2 + bk[2]) / 2] if bk else [m1, mx, m2]
+            mp.append([local(u[0]).strftime("%Y-%m-%dT%H:%M"), lg_, t, opp, [round(v, 3) for v in bl], [round(v, 3) for v in (m1, mx, m2)],
+                       [round(v, 3) for v in bk] if bk else None, round(ov, 3), round(bt, 3), [[a_, round(b_, 3)] for a_, b_ in sc]])
+    mp.sort(key=lambda e: e[0])
     broken = [[local(date).strftime("%Y-%m-%dT00:00"), t, lg, n] for date, t, lg, n in calc.broken_streaks(ms, 5)][:500]
     lg = {}
     for m in raw:
@@ -150,7 +191,7 @@ def main(now=None):
     except Exception:
         pass
     site = dict(meta=dict(upd=now.astimezone(TZ).strftime("%d.%m.%Y %H:%M"), matches=len(ms), teams=len(T)),
-                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc, hist=hist, ph=ph, pred=pred)
+                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc, hist=hist, ph=ph, pred=pred, mp=mp)
     (DATA / "site.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
     print("site.json:", len(stat), "отбора,", len(broken), "счупени серии")
 
