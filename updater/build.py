@@ -85,6 +85,27 @@ def main(now=None):
     for m in ms:
         if m["status"] == "FINISHED" and m.get("hg") is not None and m.get("ag") is not None:
             fin.setdefault((m["home"], m["away"]), []).append((local(m["date"]).strftime("%Y-%m-%d"), m["hg"], m["ag"]))
+    flag = DATA / "pred_retro.flag"
+    if not flag.exists():
+        # еднократно: ретроспективна оценка за последните 21 дни (само история + голове, без коефициенти)
+        by_day = {}
+        for m in ms:
+            if m["status"] == "FINISHED" and m.get("hg") is not None and now_d - 21 <= m["date"] <= now_d:
+                by_day.setdefault(int(m["date"]), []).append(m)
+        for dd, lst in by_day.items():
+            T0 = calc.build_teams([x for x in ms if x["date"] < dd])
+            for m in lst:
+                h, a_ = m["home"], m["away"]
+                k = f"{h}|{a_}|{local(m['date']).strftime('%Y-%m-%d')}"
+                if k in pl or h not in T0:
+                    continue
+                try:
+                    p = calc.team_view(T0, h, a_ if a_ in T0 else None)["potential"]
+                except Exception:
+                    p = None
+                if p is not None:
+                    pl[k] = [local(m["date"]).strftime("%Y-%m-%dT%H:%M"), m["league"], h, a_, r3(p), "X" if m["hg"] == m["ag"] else "N", f'{m["hg"]}:{m["ag"]}', "R"]
+        flag.write_text("done", encoding="utf-8")
     cut = (now.astimezone(TZ) - timedelta(days=60)).strftime("%Y-%m-%d")
     cut4 = (now.astimezone(TZ) - timedelta(days=4)).strftime("%Y-%m-%d")
     for k in list(pl):
