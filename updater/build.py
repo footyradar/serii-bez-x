@@ -155,7 +155,7 @@ def main(now=None):
     mp = []
     for t, d in T.items():
         for u in d["upcoming"]:
-            if not u[1] or not (u[0] > now_d and u[0] < now_d + 8):
+            if not u[1] or not (u[0] > now_d - 3 / 24 and u[0] < now_d + 8):
                 continue
             opp = u[2]; lg_ = d["league"]; r = model(LG, TM, lg_, t, opp)
             if not r:
@@ -170,7 +170,8 @@ def main(now=None):
             mp.append(e)
             k = f"{t}|{opp}|{e[0][:10]}"
             old = ml.get(k)
-            ml[k] = e + [old[10] if old else None, old[11] if old else None, None]
+            if u[0] > now_d or not old:               # започнал мач не се презаписва
+                ml[k] = e + [old[10] if old else None, old[11] if old else None, None]
     mp.sort(key=lambda e: e[0])
     flag2 = DATA / "mp_retro.flag"
     if not flag2.exists():
