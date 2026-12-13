@@ -3,6 +3,11 @@ import json, os, sys, urllib.request
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
+def hdr(t):
+    """Заглавие с кирилица в HTTP заглавка (RFC 2047)."""
+    import base64
+    return "=?UTF-8?B?" + base64.b64encode(t.encode("utf-8")).decode() + "?="
+
 topic = os.environ.get("NTFY_TOPIC", "").strip()
 own = {t.strip().lower() for t in os.environ.get("NTFY_TEAMS", "").split("|") if t.strip()}
 if not topic or not own:
@@ -44,7 +49,7 @@ if rows:
         print(body)
     else:
         urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + topic, data=body.encode("utf-8"),
-            headers={"Title": "Скоро мач на твой отбор", "Priority": "high"}), timeout=20).read()
+            headers={"Title": hdr("Скоро мач на твой отбор"), "Priority": "high"}), timeout=20).read()
         print("изпратено")
     for k, _ in rows:
         sent[k] = now.strftime("%Y-%m-%d")

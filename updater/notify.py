@@ -1,6 +1,11 @@
 """Изпраща известие през ntfy.sh за серии, които току-що са счупени с Х. Ползва NTFY_TOPIC (по желание)."""
 import json, os, sys, urllib.request
 
+def hdr(t):
+    """Заглавие с кирилица в HTTP заглавка (RFC 2047)."""
+    import base64
+    return "=?UTF-8?B?" + base64.b64encode(t.encode("utf-8")).decode() + "?="
+
 MIN = int(os.environ.get("NTFY_MIN", "7"))
 topic = os.environ.get("NTFY_TOPIC", "").strip()
 if not topic:
@@ -39,7 +44,7 @@ def digest():
     if rows:
         rows.sort()
         req = urllib.request.Request("https://ntfy.sh/" + topic, data="\n".join(r[1] for r in rows).encode("utf-8"),
-                                     headers={"Title": "Днес играят твои отбори", "Priority": "default"})
+                                     headers={"Title": hdr("Днес играят твои отбори"), "Priority": "default"})
         urllib.request.urlopen(req, timeout=20).read(); print("сутрешното известие е изпратено")
 try:
     digest()
@@ -72,7 +77,7 @@ def reach():
     print("серии, стигнали праг:", len(rows))
     if rows:
         urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + topic, data="\n".join(r[2] for r in rows[:15]).encode("utf-8"),
-            headers={"Title": "Серия без Х расте", "Priority": "default"}), timeout=20).read()
+            headers={"Title": hdr("Серия без Х расте"), "Priority": "default"}), timeout=20).read()
 try:
     reach()
 except Exception as e:
