@@ -137,7 +137,7 @@ def main(now=None):
         L = LGx.get(lg_)
         if not L or L[2] < 20 or t not in TMx or opp not in TMx:
             return None
-        avg = (L[0] + L[1]) / (2 * L[2]); h_avg, a_avg = L[0] / L[2], L[1] / L[2]; K = 4
+        avg = (L[0] + L[1]) / (2 * L[2]); h_avg, a_avg = L[0] / L[2], L[1] / L[2]; K = 12
         att = lambda x: (TMx[x][0] + K * avg) / ((TMx[x][2] + K) * avg)
         dfn = lambda x: (TMx[x][1] + K * avg) / ((TMx[x][2] + K) * avg)
         lh = h_avg * att(t) * dfn(opp); la = a_avg * att(opp) * dfn(t)

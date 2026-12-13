@@ -50,6 +50,33 @@ try:
 except Exception:
     print("няма стар файл – без известия (първо пускане)"); sys.exit(0)
 new = json.load(open("data/site.json", encoding="utf-8"))
+own = {t.strip().lower() for t in os.environ.get("NTFY_TEAMS", "").split("|") if t.strip()}
+def reach():
+    """Известие, когато серия без Х стигне праг: за твоите отбори 6/8/10/12, за останалите 10/12/15."""
+    th_own = [int(v) for v in os.environ.get("NTFY_REACH", "6,8,10,12").split(",") if v.strip().isdigit()]
+    th_all = [int(v) for v in os.environ.get("NTFY_REACH_ALL", "10,12,15").split(",") if v.strip().isdigit()]
+    prev = {x[0]: x[2] for x in old.get("stat", [])}
+    rows = []
+    for x in new.get("stat", []):
+        t, st_ = x[0], x[2]
+        if t not in prev or st_ <= prev[t]:
+            continue
+        mine = t.lower() in own
+        hit = [v for v in (th_own if mine else th_all) if prev[t] < v <= st_]
+        if not hit:
+            continue
+        nxt = f" · следва {x[3][:10]} {x[4]} срещу {x[6]}" if len(x) > 6 and x[3] and x[6] else ""
+        odd = f" · коеф. Х {x[5]}" if len(x) > 5 and x[5] else ""
+        rows.append((not mine, -st_, ("★ " if mine else "") + f"{t} ({x[1]}): {st_} мача без Х{nxt}{odd}"))
+    rows.sort()
+    print("серии, стигнали праг:", len(rows))
+    if rows:
+        urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + topic, data="\n".join(r[2] for r in rows[:15]).encode("utf-8"),
+            headers={"Title": "Серия без Х расте", "Priority": "default"}), timeout=20).read()
+try:
+    reach()
+except Exception as e:
+    print("известие за праг – грешка:", e)
 seen = {(x[1], x[3]) for x in old.get("broken", [])}      # отбор + дължина на серията (не зависи от датата/часовата зона)
 own = {t.strip().lower() for t in os.environ.get("NTFY_TEAMS", "").split("|") if t.strip()}
 fresh = [x for x in new.get("broken", []) if (x[1], x[3]) not in seen and (x[3] >= MIN or x[1].lower() in own)]
