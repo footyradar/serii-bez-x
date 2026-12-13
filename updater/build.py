@@ -203,7 +203,7 @@ def main(now=None):
         if e[0][:10] < cutm or (not e[10] and e[0][:10] < cutm4):
             del ml[k]
     (DATA / "mp_log.json").write_text(json.dumps(ml, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    mph = sorted(([e[0], e[1], e[2], e[3], e[4], e[7], e[8], e[10], e[11], e[12] if len(e) > 12 else "", e[9]] for e in ml.values() if e[10]), key=lambda e: e[0])
+    mph = sorted(([e[0], e[1], e[2], e[3], e[4], e[7], e[8], e[10], e[11], e[12] if len(e) > 12 else "", e[9], e[5], e[6]] for e in ml.values() if e[10]), key=lambda e: e[0])
     broken = [[local(date).strftime("%Y-%m-%dT00:00"), t, lg, n] for date, t, lg, n in calc.broken_streaks(ms, 5)][:500]
     lg = {}
     for m in raw:
