@@ -1,9 +1,9 @@
 {
- "_време": "2026-12-13T19:20:41Z",
- "Premier League": "ОК: 379 мача (football-data.org)",
+ "_време": "2026-12-13T22:19:35Z",
+ "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
- "La Liga": "ОК: 379 мача (football-data.org)",
- "Bundesliga": "ОК: 305 мача (football-data.org)",
+ "La Liga": "ОК: 380 мача (football-data.org)",
+ "Bundesliga": "ОК: 306 мача (football-data.org)",
  "Serie A": "ОК: 380 мача (football-data.org)",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 305 мача (football-data.org)",
@@ -53,11 +53,10 @@
   "Premier League: Everton - Fulham",
   "Premier League: Newcastle United - Sunderland",
   "Premier League: Tottenham Hotspur - Arsenal",
-  "Premier League: Arsenal - Bournemouth",
-  "Premier League: Brighton and Hove Albion - Everton",
-  "Premier League: Sunderland - Nottingham Forest",
-  "Premier League: Coventry City - Aston Villa",
-  "Premier League: Crystal Palace - Manchester United",
+  "Premier League: Fulham - Brentford",
+  "Premier League: Ipswich Town - Newcastle United",
+  "Premier League: Liverpool - Leeds United",
+  "Premier League: Manchester City - Chelsea",
   "Championship: Sheffield United - West Ham United",
   "Championship: Bolton Wanderers - Blackburn Rovers",
   "Championship: Bristol City - Swansea City",
@@ -81,6 +80,7 @@
   "Championship: Derby County - Bristol City",
   "Championship: Lincoln City - Stoke City",
   "Championship: Preston North End - Portsmouth",
-  "Championship: Southampton - Burnley"
+  "Championship: Southampton - Burnley",
+  "La Liga: Alavés - Espanyol"
  ]
 }
