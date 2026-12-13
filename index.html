@@ -472,6 +472,8 @@ function go(){if(!OK){gate();return}if(tab==="tbl")tab="det";try{localStorage.se
 $("nav").innerHTML=TABS.map(t=>`<button class="${t[0]===tab?"on":""}" onclick="tab='${t[0]}';go();scrollTo(0,0)">${t[1]}</button>`).join("");
 $("v").innerHTML=V[tab==="brk"?"brk":tab]();$("sub").textContent="Данни от "+D.meta.upd}
 if(D.bets.length)seedLog();checkAct();go();
+const APPV="dev";
+try{if(APPV!=="dev")fetch("version.txt?"+Date.now()).then(r=>r.ok?r.text():"").then(v=>{v=(v||"").trim();if(v&&v!==APPV){const b=document.createElement("div");b.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:var(--acc);color:#000;padding:10px 14px;border-radius:10px;font-weight:600;text-align:center;box-shadow:0 2px 10px #0008";b.textContent="Има нова версия – натисни тук за обновяване";b.onclick=()=>{location.href=location.pathname+"?v="+v};document.body.appendChild(b)}}).catch(()=>{})}catch(e){}
 fetch("data/site.json?"+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{["stat","teams","broken","last5","meta","leagues","recent","recent_x","games","upc","hist","ph","pred","mp","mph"].forEach(k=>D[k]=j[k]);PN=null;go()}).catch(()=>{$("v").innerHTML='<div class="empty">Данните не се заредиха. Опитай пак след малко.</div>'});
 </script>
 </body>

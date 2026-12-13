@@ -59,7 +59,10 @@ jobs:
       - name: Подготовка на страницата
         run: |
           mkdir _site/data -p
+          V=$(sha1sum index.html | cut -c1-12)
           cp index.html manifest.webmanifest _site/
+          sed -i "s/const APPV=\"dev\"/const APPV=\"$V\"/" _site/index.html
+          echo -n "$V" > _site/version.txt
           cp -r icons _site/
           cp data/site.json _site/data/
           cp data/codes.json _site/data/
