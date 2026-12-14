@@ -146,13 +146,16 @@ def main(now=None):
         m1 = sum(ph[i][j] for i in range(9) for j in range(9) if i > j); mx = sum(ph[i][i] for i in range(9))
         ov = sum(ph[i][j] for i in range(9) for j in range(9) if i + j > 2); bt = sum(ph[i][j] for i in range(1, 9) for j in range(1, 9))
         sc = sorted(((f"{i}:{j}", ph[i][j]) for i in range(9) for j in range(9)), key=lambda q: -q[1])[:3]
-        return m1, mx, 1 - m1 - mx, ov, bt, sc
+        o15 = sum(ph[i][j] for i in range(9) for j in range(9) if i + j > 1); o35 = sum(ph[i][j] for i in range(9) for j in range(9) if i + j > 3)
+        h15 = sum(ph[i][j] for i in range(2, 9) for j in range(9)); a15 = sum(ph[i][j] for i in range(9) for j in range(2, 9))
+        x = [round(v, 3) for v in (o15, o35, h15, a15, lh, la)]
+        return m1, mx, 1 - m1 - mx, ov, bt, sc, x
     LG, TM = stats(ms)
     try:
         ml = json.loads((DATA / "mp_log.json").read_text(encoding="utf-8"))
     except Exception:
         ml = {}
-    mp = []
+    mp = []; mxs = {}
     for t, d in T.items():
         for u in d["upcoming"]:
             if not u[1] or not (u[0] > now_d - 3 / 24 and u[0] < now_d + 8):
@@ -160,14 +163,14 @@ def main(now=None):
             opp = u[2]; lg_ = d["league"]; r = model(LG, TM, lg_, t, opp)
             if not r:
                 continue
-            m1, mx, m2, ov, bt, sc = r
+            m1, mx, m2, ov, bt, sc, xx = r
             od = u[3].get("odds") or {}; bk = None
             if od.get("h") and od.get("d") and od.get("a"):
                 q = [1 / od["h"], 1 / od["d"], 1 / od["a"]]; sq = sum(q); bk = [v / sq for v in q]
             bl = [(m1 + bk[0]) / 2, (mx + bk[1]) / 2, (m2 + bk[2]) / 2] if bk else [m1, mx, m2]
             e = [local(u[0]).strftime("%Y-%m-%dT%H:%M"), lg_, t, opp, [round(v, 3) for v in bl], [round(v, 3) for v in (m1, mx, m2)],
                  [round(v, 3) for v in bk] if bk else None, round(ov, 3), round(bt, 3), [[a_, round(b_, 3)] for a_, b_ in sc]]
-            mp.append(e)
+            mp.append(e); mxs[f"{t}|{opp}|{e[0][:10]}"] = xx
             k = f"{t}|{opp}|{e[0][:10]}"
             old = ml.get(k)
             if u[0] > now_d or not old:               # започнал мач не се презаписва
@@ -188,7 +191,7 @@ def main(now=None):
                 r = model(LG0, TM0, m["league"], m["home"], m["away"])
                 if not r:
                     continue
-                m1, mx, m2, ov, bt, sc = r; v = [round(m1, 3), round(mx, 3), round(m2, 3)]
+                m1, mx, m2, ov, bt, sc = r[:6]; v = [round(m1, 3), round(mx, 3), round(m2, 3)]
                 ml[k] = [local(m["date"]).strftime("%Y-%m-%dT%H:%M"), m["league"], m["home"], m["away"], v, v, None, round(ov, 3), round(bt, 3),
                          [[a_, round(b_, 3)] for a_, b_ in sc], "1" if m["hg"] > m["ag"] else "X" if m["hg"] == m["ag"] else "2", f'{m["hg"]}:{m["ag"]}', "R"]
         flag2.write_text("done", encoding="utf-8")
@@ -233,7 +236,7 @@ def main(now=None):
     except Exception:
         pass
     site = dict(meta=dict(upd=now.astimezone(TZ).strftime("%d.%m.%Y %H:%M"), matches=len(ms), teams=len(T)),
-                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc, hist=hist, ph=ph, pred=pred, mp=mp, mph=mph)
+                stat=stat, teams=teams, broken=broken, last5=last5, leagues=leagues, recent=recent, recent_x=recent_x, games=games, upc=upc, hist=hist, ph=ph, pred=pred, mp=mp, mph=mph, mx=mxs)
     (DATA / "site.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
     print("site.json:", len(stat), "отбора,", len(broken), "счупени серии")
 
