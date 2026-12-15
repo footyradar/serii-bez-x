@@ -1,2 +1,2 @@
-{"name":"Футбол","short_name":"Футбол","start_url":"./","scope":"./","display":"standalone","background_color":"#101712","theme_color":"#1f7a43","lang":"bg",
+{"name":"Footy Radar","short_name":"Footy Radar","start_url":"./","scope":"./","display":"standalone","background_color":"#101712","theme_color":"#1f7a43","lang":"bg",
 "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"}]}
