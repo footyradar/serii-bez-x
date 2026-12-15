@@ -1,5 +1,5 @@
 {
- "_време": "2026-12-15T09:41:22Z",
+ "_време": "2026-12-15T09:51:38Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
@@ -62,7 +62,6 @@
   "Premier League: Sunderland - Nottingham Forest",
   "Premier League: Coventry City - Aston Villa",
   "Premier League: Crystal Palace - Manchester United",
-  "Premier League: Hull City - Tottenham Hotspur",
   "Championship: Sheffield United - West Ham United",
   "Championship: Bolton Wanderers - Blackburn Rovers",
   "Championship: Bristol City - Swansea City",
@@ -81,6 +80,7 @@
   "Championship: Wrexham AFC - Charlton Athletic",
   "Championship: Millwall - Sheffield United",
   "Championship: Queens Park Rangers - Wolverhampton Wanderers",
-  "Championship: Birmingham City - Watford"
+  "Championship: Birmingham City - Watford",
+  "Championship: West Ham United - Middlesbrough"
  ]
 }
