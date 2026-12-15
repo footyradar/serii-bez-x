@@ -526,7 +526,7 @@ return `<div class="sum" style="display:block;border-color:var(--red)"><b style=
 function limBox(){return `<div class="f"><label>Лимит на 1 залог (% от капитала)<input type="number" step="1" min="0" value="${LIM.a}" onchange="setLim('a',this.value)"></label><label>Лимит общо (% от капитала)<input type="number" step="5" min="0" value="${LIM.t}" onchange="setLim('t',this.value)"></label></div><div class="d" style="margin:-4px 0 8px">Капитал = „Банка“, а ако е празна – сборът от преводите. 0 изключва лимита.</div>`}
 
 /* ===== синхронизация (криптирана, през GitHub) ===== */
-const REPO="mariyan5288/serii-bez-x";let SYNCST="",syncT=null;
+const REPO="footyradar/serii-bez-x";let SYNCST="",syncT=null;
 const sCfg=()=>{try{const c=JSON.parse(localStorage.getItem("sync")||"null");return c&&c.t&&c.p?c:null}catch(e){return null}};
 const u8b=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const b8u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
