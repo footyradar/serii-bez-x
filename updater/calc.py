@@ -78,13 +78,35 @@ def broken_streaks(matches, min_streak=5):
             games[t].append((m["date"], m["hg"] == m["ag"], m["league"]))
     out = []
     for t, g in games.items():
-        run = 0
+        run, first = 0, None
         for date, draw, lg in sorted(g):
             if draw:
                 if run >= min_streak:
-                    out.append((date, t, lg, run))
-                run = 0
+                    out.append((date, t, lg, run, first))
+                run, first = 0, None
             else:
+                if run == 0:
+                    first = date
                 run += 1
     out.sort(key=lambda x: (-x[0], x[1]))
+    return out
+
+
+def streak_starts(matches):
+    """За всеки отбор: датата на първия мач от текущата серия без Х (None, ако няма серия)."""
+    games = defaultdict(list)
+    for m in matches:
+        if m["status"] != "FINISHED":
+            continue
+        for t in (m["home"], m["away"]):
+            games[t].append((m["date"], m["hg"] == m["ag"]))
+    out = {}
+    for t, g in games.items():
+        first = None
+        for date, draw in sorted(g):
+            if draw:
+                first = None
+            elif first is None:
+                first = date
+        out[t] = first
     return out

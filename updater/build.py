@@ -207,7 +207,11 @@ def main(now=None):
             del ml[k]
     (DATA / "mp_log.json").write_text(json.dumps(ml, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     mph = sorted(([e[0], e[1], e[2], e[3], e[4], e[7], e[8], e[10], e[11], e[12] if len(e) > 12 else "", e[9], e[5], e[6]] for e in ml.values() if e[10]), key=lambda e: e[0])
-    broken = [[local(date).strftime("%Y-%m-%dT00:00"), t, lg, n] for date, t, lg, n in calc.broken_streaks(ms, 5)][:500]
+    broken = [[local(date).strftime("%Y-%m-%dT00:00"), t, lg, n, local(first).strftime("%Y-%m-%d")] for date, t, lg, n, first in calc.broken_streaks(ms, 5)][:500]
+    starts = calc.streak_starts(ms)
+    for row in stat:
+        st0 = starts.get(row[0])
+        row.append(local(st0).strftime("%Y-%m-%d") if st0 is not None else None)
     lg = {}
     for m in raw:
         r = lg.setdefault(m["league"], dict(n=0, d=0, g=0, fr="9", to="0", up=0, tm=set()))
