@@ -1,10 +1,10 @@
 {
- "_време": "2026-12-18T18:03:22Z",
+ "_време": "2026-12-18T18:54:48Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
  "Bundesliga": "ОК: 306 мача (football-data.org)",
- "Serie A": "ОК: 379 мача (football-data.org)",
+ "Serie A": "ОК: 380 мача (football-data.org)",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 306 мача (football-data.org)",
  "Primeira Liga": "ОК: 306 мача (football-data.org)",
@@ -41,7 +41,5 @@
  "Switzerland Super League": "ОК: 102 мача, 6 предстоящи",
  "USA MLS": "ОК: 537 мача, 1 предстоящи",
  "odds": "от кеш: 117 мача",
- "несвързани_коефициенти": [
-  "Serie A: Frosinone - Lazio"
- ]
+ "несвързани_коефициенти": []
 }
