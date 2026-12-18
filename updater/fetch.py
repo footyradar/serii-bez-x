@@ -289,10 +289,12 @@ def main():
     else: report["football-data.org"] = "ГРЕШКА: липсва FOOTBALL_DATA_KEY"
     matches += fetch_co_uk(report)
     okey = clean_key(raw_od + " " + raw_fd, lambda t: get("https://api.the-odds-api.com/v4/sports?apiKey=" + t, tries=1))
-    oddsf = DATA / "odds.json"; age = 1e9
-    if oddsf.exists(): age = (time.time() - oddsf.stat().st_mtime) / 3600
-    if okey and age >= float(os.environ.get("ODDS_MIN_AGE_HOURS", "30")):
-        odds = fetch_odds_api(okey, report); oddsf.write_text(json.dumps(odds, ensure_ascii=False))
+    oddsf = DATA / "odds.json"; age = 1e9; tsf = DATA / "odds_ts.txt"
+    # възрастта се чете от записано време, не от mtime: при checkout в Actions mtime винаги е "сега" и кешът никога не се обновяваше
+    try: age = (time.time() - float(tsf.read_text().strip())) / 3600
+    except Exception: age = 1e9
+    if okey and age >= float(os.environ.get("ODDS_MIN_AGE_HOURS", "18")):
+        odds = fetch_odds_api(okey, report); oddsf.write_text(json.dumps(odds, ensure_ascii=False)); tsf.write_text(str(time.time()))
         report["odds"] = f"The Odds API: {len(odds)} мача"
     else:
         odds = json.loads(oddsf.read_text()) if oddsf.exists() else []
