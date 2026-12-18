@@ -1,10 +1,10 @@
 {
- "_време": "2026-12-18T18:54:48Z",
+ "_време": "2026-12-18T21:42:46Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
- "Championship": "ОК: 552 мача (football-data.org)",
+ "Championship": "ОК: 551 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
  "Bundesliga": "ОК: 306 мача (football-data.org)",
- "Serie A": "ОК: 380 мача (football-data.org)",
+ "Serie A": "ОК: 379 мача (football-data.org)",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 306 мача (football-data.org)",
  "Primeira Liga": "ОК: 306 мача (football-data.org)",
@@ -41,5 +41,11 @@
  "Switzerland Super League": "ОК: 102 мача, 6 предстоящи",
  "USA MLS": "ОК: 537 мача, 1 предстоящи",
  "odds": "от кеш: 117 мача",
- "несвързани_коефициенти": []
+ "несвързани_коефициенти": [
+  "Championship: West Bromwich Albion - Sheffield United",
+  "Bundesliga: Bayern Munich - Werder Bremen",
+  "Serie A: Frosinone - Lazio",
+  "Serie A: Lecce - Inter Milan",
+  "Eredivisie: SC Telstar - Willem II"
+ ]
 }
