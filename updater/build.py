@@ -174,7 +174,7 @@ def main(now=None):
             k = f"{t}|{opp}|{e[0][:10]}"
             old = ml.get(k)
             if u[0] > now_d or not old:               # започнал мач не се презаписва
-                ml[k] = e + [old[10] if old else None, old[11] if old else None, None]
+                ml[k] = e + [old[10] if old else None, old[11] if old else None, None, xx[:2]]
     mp.sort(key=lambda e: e[0])
     flag2 = DATA / "mp_retro.flag"
     if not flag2.exists():
@@ -193,7 +193,7 @@ def main(now=None):
                     continue
                 m1, mx, m2, ov, bt, sc = r[:6]; v = [round(m1, 3), round(mx, 3), round(m2, 3)]
                 ml[k] = [local(m["date"]).strftime("%Y-%m-%dT%H:%M"), m["league"], m["home"], m["away"], v, v, None, round(ov, 3), round(bt, 3),
-                         [[a_, round(b_, 3)] for a_, b_ in sc], "1" if m["hg"] > m["ag"] else "X" if m["hg"] == m["ag"] else "2", f'{m["hg"]}:{m["ag"]}', "R"]
+                         [[a_, round(b_, 3)] for a_, b_ in sc], "1" if m["hg"] > m["ag"] else "X" if m["hg"] == m["ag"] else "2", f'{m["hg"]}:{m["ag"]}', "R", r[6][:2] if len(r) > 6 else None]
         flag2.write_text("done", encoding="utf-8")
     cutm = (now.astimezone(TZ) - timedelta(days=60)).strftime("%Y-%m-%d"); cutm4 = (now.astimezone(TZ) - timedelta(days=4)).strftime("%Y-%m-%d")
     for k in list(ml):
@@ -206,7 +206,7 @@ def main(now=None):
         if e[0][:10] < cutm or (not e[10] and e[0][:10] < cutm4):
             del ml[k]
     (DATA / "mp_log.json").write_text(json.dumps(ml, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    mph = sorted(([e[0], e[1], e[2], e[3], e[4], e[7], e[8], e[10], e[11], e[12] if len(e) > 12 else "", e[9], e[5], e[6]] for e in ml.values() if e[10]), key=lambda e: e[0])
+    mph = sorted(([e[0], e[1], e[2], e[3], e[4], e[7], e[8], e[10], e[11], e[12] if len(e) > 12 else "", e[9], e[5], e[6], e[13] if len(e) > 13 else None] for e in ml.values() if e[10]), key=lambda e: e[0])
     broken = [[local(date).strftime("%Y-%m-%dT00:00"), t, lg, n, local(first).strftime("%Y-%m-%d")] for date, t, lg, n, first in calc.broken_streaks(ms, 5)][:500]
     starts = calc.streak_starts(ms)
     for row in stat:
