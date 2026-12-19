@@ -1,9 +1,9 @@
 {
- "_време": "2026-12-19T18:47:30Z",
- "Premier League": "ОК: 379 мача (football-data.org)",
+ "_време": "2026-12-19T21:39:15Z",
+ "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 379 мача (football-data.org)",
- "Bundesliga": "ОК: 305 мача (football-data.org)",
+ "Bundesliga": "ОК: 306 мача (football-data.org)",
  "Serie A": "ОК: 379 мача (football-data.org)",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 305 мача (football-data.org)",
@@ -61,6 +61,7 @@
   "La Liga: Sevilla - Real Racing Club de Santander",
   "La Liga: Valencia - Espanyol",
   "La Liga: CA Osasuna - Villarreal",
+  "La Liga: Barcelona - Real Sociedad",
   "Bundesliga: FSV Mainz 05 - 1. FC Köln",
   "Bundesliga: Augsburg - SC Paderborn",
   "Bundesliga: Bayer Leverkusen - Eintracht Frankfurt",
@@ -68,8 +69,11 @@
   "Bundesliga: RB Leipzig - Borussia Dortmund",
   "Serie A: Sassuolo - Parma",
   "Serie A: AC Milan - Como",
+  "Serie A: AS Roma - Juventus",
   "Eredivisie: Excelsior - AZ Alkmaar",
   "Eredivisie: Fortuna Sittard - Sparta Rotterdam",
-  "Primeira Liga: Alverca - Gil Vicente"
+  "Eredivisie: FC Utrecht - Heerenveen",
+  "Primeira Liga: Alverca - Gil Vicente",
+  "Primeira Liga: Arouca - Casa Pia"
  ]
 }
