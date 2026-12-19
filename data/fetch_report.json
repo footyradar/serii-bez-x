@@ -1,7 +1,7 @@
 {
- "_време": "2026-12-19T09:43:58Z",
- "Premier League": "ОК: 380 мача (football-data.org)",
- "Championship": "ОК: 552 мача (football-data.org)",
+ "_време": "2026-12-19T12:53:28Z",
+ "Premier League": "ОК: 379 мача (football-data.org)",
+ "Championship": "ОК: 547 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
  "Bundesliga": "ОК: 306 мача (football-data.org)",
  "Serie A": "ОК: 380 мача (football-data.org)",
@@ -41,5 +41,12 @@
  "Switzerland Super League": "ОК: 102 мача, 6 предстоящи",
  "USA MLS": "ОК: 537 мача, 1 предстоящи",
  "odds": "от кеш: 112 мача",
- "несвързани_коефициенти": []
+ "несвързани_коефициенти": [
+  "Premier League: Brentford - Newcastle United",
+  "Championship: Birmingham City - West Ham United",
+  "Championship: Watford - Bolton Wanderers",
+  "Championship: Bristol City - Cardiff City",
+  "Championship: Millwall - Charlton Athletic",
+  "Championship: Swansea City - Preston North End"
+ ]
 }
