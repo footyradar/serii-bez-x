@@ -62,6 +62,7 @@ def tkey(chat, text):
 HELP = ("Как работи:\n"
         "• /teams Отбор1~120|Отбор2~35.5 – записвам отборите (заменям стария списък); числото след ~ е колко е заложено на отбора (по желание)\n"
         "• /info – кога играят следващите ти срещи (серия, потенциал, коефициент, заложено)\n"
+        "• /kandidati – отбори със серия без Х над 10 и техния следващ мач (/kandidati 12 за друг праг)\n"
         "• /teams – показвам списъка ти\n"
         "• /add Отбор – добавям; /remove Отбор – махам (спечелен отбор)\n"
         "• /stop – спирам известията\n\n"
@@ -107,6 +108,23 @@ def info_text(teams, amt):
     rows.sort()
     out = [r[1] for r in rows] + nomatch
     return ("Следващи срещи на твоите отбори:\n" + "\n\n".join(out)) if out else "Нямаш записани отбори. Пиши /teams Отбор1|Отбор2"
+
+def cand_text(n):
+    """Отбори със серия без Х над n и обявен мач, най-дългите най-отгоре."""
+    try:
+        site = json.load(open("data/site.json", encoding="utf-8"))
+    except Exception:
+        return "Нямам данни в момента, опитай по-късно."
+    rows = []
+    for x in site.get("stat", []):
+        if len(x) > 6 and x[2] > n and x[3]:
+            pot = f" · потенциал {round(x[7]*100)}%" if len(x) > 7 and x[7] is not None else ""
+            odd = f" · коеф. Х {x[5]}" if x[5] else ""
+            rows.append((-x[2], x[3], f"{x[0]} ({x[1]}): {x[2]} мача без Х\n{x[3][8:10]}.{x[3][5:7]} {x[3][11:16]} {x[4]} срещу {x[6]}{pot}{odd}"))
+    rows.sort()
+    if not rows:
+        return f"Няма отбори със серия над {n} и обявен мач."
+    return f"Кандидати: серия без Х над {n} ({len(rows)}):\n\n" + "\n\n".join(r[2] for r in rows[:15]) + (f"\n\n…и още {len(rows)-15}. Пиши /kandidati {n+2} за по-дълги серии." if len(rows) > 15 else "")
 
 def parse(arg):
     """-> [(име, сума или None)]; сумата е по желание: Отбор~383.77"""
@@ -160,6 +178,12 @@ def handle(d, chat, text, kn):
             names, amt = push.parse_teams(os.environ.get("NTFY_TEAMS", ""))
             return info_text(sorted(names), amt)
         return "Още нямаш записани отбори. Пиши /teams Отбор1|Отбор2"
+    if cmd in ("/kandidati", "/candidates", "/k"):
+        try:
+            n = int(arg.strip()) if arg.strip() else int(os.environ.get("NTFY_CAND_MIN", "10"))
+        except ValueError:
+            n = 10
+        return cand_text(max(0, min(n, 40)))
     if cmd in ("/start", "/help"):
         return "Здравей! Аз съм ботът на Footy Radar.\n\n" + HELP
     if cmd == "/stop":
@@ -198,6 +222,15 @@ def poll():
         r = json.loads(urllib.request.urlopen(url, timeout=25).read())
     except Exception as e:
         print("getUpdates грешка:", type(e).__name__); return False
+    if d.get("cm") != 1:
+        try:
+            cmds = [("info", "Следващи срещи на моите отбори"), ("kandidati", "Отбори със серия без Х над 10"), ("teams", "Моите отбори"),
+                    ("add", "Добави отбор"), ("remove", "Махни отбор"), ("stop", "Спри известията"), ("help", "Помощ")]
+            body = urllib.parse.urlencode({"commands": json.dumps([{"command": c, "description": t} for c, t in cmds], ensure_ascii=False)}).encode()
+            urllib.request.urlopen(urllib.request.Request(f"{push.api()}/bot{push.tg_token()}/setMyCommands", data=body), timeout=20).read()
+            d["cm"] = 1
+        except Exception as e:
+            print("setMyCommands грешка:", type(e).__name__)
     kn = known(); n = 0
     for up in r.get("result", []):
         d["off"] = max(d.get("off", 0), up["update_id"] + 1)
