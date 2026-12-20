@@ -15,8 +15,7 @@ tz = ZoneInfo("Europe/Vienna")
 now = datetime.fromisoformat(os.environ["PRE_NOW"]).replace(tzinfo=tz) if os.environ.get("PRE_NOW") else datetime.now(tz)
 LO, HI = timedelta(minutes=40), timedelta(minutes=100)       # известие 40-100 мин. преди началото
 try:
-    import subs
-    subs.poll()                                              # приема /teams от абонатите (само ако има SUBS_KEY)
+    import subs                                              # списъците се обновяват от botpoll.yml (на ~10 мин.)
 except Exception as e:
     print("абонати – грешка:", type(e).__name__, e)
 site = json.load(open("data/site.json", encoding="utf-8"))
