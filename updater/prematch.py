@@ -56,7 +56,7 @@ if push.configured() and own:
     rows = rows_for(own, "", amt)
     print("известия:", len(rows))
     if rows:
-        body = "\n".join(r[1] for r in rows)
+        body = "\n\n".join(r[1] for r in rows)
         if dry:
             print(body)
         else:
@@ -71,7 +71,7 @@ try:
             rows = rows_for({x.lower() for x in v["t"]}, chat, {k.lower(): a for k, a in v.get("a", {}).items()})
             if not rows:
                 continue
-            body = "\n".join(r[1] for r in rows)
+            body = "\n\n".join(r[1] for r in rows)
             if dry:
                 print("абонат", subs.tkey(chat, "")[:4], "->", body)
             else:

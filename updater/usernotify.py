@@ -52,9 +52,9 @@ for chat, v in U.items():
                 strk = f" · серия {s[2]}" if len(s) > 2 else ""
                 rows.append((u[0][11:16], f"{u[0][11:16]} {t} {'дома срещу' if u[1] else 'гостува на'} {u[2]}{strk}{pot}{odd}{push.staked(amt, t)}"))
         if rows:
-            rows.sort(); out(chat, "Днес играят твои отбори", "\n".join(r[1] for r in rows))
+            rows.sort(); out(chat, "Днес играят твои отбори", "\n\n".join(r[1] for r in rows))
         if cand:
-            out(chat, f"Кандидати: серия без Х над {mn}", "\n".join(r[1] for r in cand[:15]))
+            out(chat, f"Кандидати: серия без Х над {mn}", "\n\n".join(r[1] for r in cand[:15]))
     if old is None:
         continue
     rr = []
@@ -66,7 +66,7 @@ for chat, v in U.items():
                 odd = f" · коеф. Х {x[5]}" if len(x) > 5 and x[5] else ""
                 rr.append(f"{t} ({x[1]}): {s_} мача без Х{nxt}{odd}{push.staked(amt, t)}")
     if rr:
-        out(chat, "Серия на твой отбор расте", "\n".join(rr[:15]))
+        out(chat, "Серия на твой отбор расте", "\n\n".join(rr[:15]))
     br = [x for x in new.get("broken", []) if (x[1], x[3]) not in seen and x[1].lower() in own]
     if br:
-        out(chat, "Счупени серии без Х", "\n".join(f"★ {x[1]} ({x[2]}): Х след {x[3]} мача" for x in br[:15]))
+        out(chat, "Счупени серии без Х", "\n\n".join(f"★ {x[1]} ({x[2]}): Х след {x[3]} мача" for x in br[:15]))

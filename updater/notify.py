@@ -42,7 +42,7 @@ def digest():
     print("днес играят твои отбори:", len(rows))
     if rows:
         rows.sort()
-        push.send("Днес играят твои отбори", "\n".join(r[1] for r in rows)); print("сутрешното известие е изпратено")
+        push.send("Днес играят твои отбори", "\n\n".join(r[1] for r in rows)); print("сутрешното известие е изпратено")
 try:
     digest()
 except Exception as e:
@@ -72,9 +72,9 @@ def candidates():
     print("кандидати над", mn, ":", len(rows))
     if rows:
         if os.environ.get("CAND_DRY"):
-            print("\n".join(r[1] for r in rows[:15]))
+            print("\n\n".join(r[1] for r in rows[:15]))
         else:
-            push.send(f"Кандидати: серия без Х над {mn}", "\n".join(r[1] for r in rows[:15]))
+            push.send(f"Кандидати: серия без Х над {mn}", "\n\n".join(r[1] for r in rows[:15]))
             print("известието за кандидати е изпратено")
 try:
     candidates()
@@ -106,7 +106,7 @@ def reach():
     rows.sort()
     print("серии, стигнали праг:", len(rows))
     if rows:
-        push.send("Серия без Х расте", "\n".join(r[2] for r in rows[:15]))
+        push.send("Серия без Х расте", "\n\n".join(r[2] for r in rows[:15]))
 try:
     reach()
 except Exception as e:
@@ -118,7 +118,7 @@ fresh.sort(key=lambda x: -x[3])
 print("нови счупени серии:", len(fresh))
 if not fresh:
     sys.exit(0)
-body = "\n".join(("★ " if x[1].lower() in own else "") + f"{x[1]} ({x[2]}): Х след {x[3]} мача" for x in fresh[:15])
+body = "\n\n".join(("★ " if x[1].lower() in own else "") + f"{x[1]} ({x[2]}): Х след {x[3]} мача" for x in fresh[:15])
 prio = "high" if any(x[1].lower() in own for x in fresh) else "default"
 push.send("Счупени серии без Х", body, prio)
 print("известието е изпратено")

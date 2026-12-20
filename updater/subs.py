@@ -106,7 +106,7 @@ def info_text(teams, amt):
             nomatch.append(f"{name}: няма обявен мач" + (" · " + " · ".join(base) if base else ""))
     rows.sort()
     out = [r[1] for r in rows] + nomatch
-    return ("Следващи срещи на твоите отбори:\n" + "\n".join(out)) if out else "Нямаш записани отбори. Пиши /teams Отбор1|Отбор2"
+    return ("Следващи срещи на твоите отбори:\n" + "\n\n".join(out)) if out else "Нямаш записани отбори. Пиши /teams Отбор1|Отбор2"
 
 def parse(arg):
     """-> [(име, сума или None)]; сумата е по желание: Отбор~383.77"""
