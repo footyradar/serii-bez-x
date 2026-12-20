@@ -188,8 +188,10 @@ def command(s, cmd, arg):
 
 def apply(cmd, arg, uid):
     """Прилага команда върху облачното копие. -> отговор за Telegram."""
-    if not enabled():
-        return "Управлението на залози още не е включено (липсва SYNC_PASS)."
+    if not passw():
+        return "Ботът не вижда тайната SYNC_PASS (празна е или липсва). Провери в GitHub: Settings → Secrets and variables → Actions → Repository secrets, име точно SYNC_PASS."
+    if not os.environ.get("GITHUB_TOKEN"):
+        return "Липсва GITHUB_TOKEN в задачата „Отговори на бота“."
     for attempt in range(3):
         try:
             g = get()
