@@ -157,7 +157,14 @@ def resolve(pairs, kn):
             am[ok[-1]] = v
     return list(dict.fromkeys(ok)), warn, am
 
-def handle(d, chat, text, kn):
+OWNER_CMDS = ("/zalozi", "/spechelen", "/zagubil", "/chaka", "/iztrii", "/zalog")
+OWNER_HELP = ("\n\nЗалози (само за теб, пишат се в приложението след синхронизация):\n"
+              "• /zalozi – активните ти залози\n"
+              "• /zalog Отбор сума коеф – нов залог или следваща стъпка (/zalog Отбор коеф = следващият залог по множителя)\n"
+              "• /spechelen Отбор · /zagubil Отбор · /chaka Отбор – смяна на статуса\n"
+              "• /iztrii Отбор – маха отбора от залозите")
+
+def handle(d, chat, text, kn, uid=0):
     u = d["u"].get(chat, {"t": []})
     t = text.strip()
     cmd, arg = "", t
@@ -171,6 +178,14 @@ def handle(d, chat, text, kn):
     else:
         return HELP
     cur = u["t"]
+    if cmd in OWNER_CMDS:
+        if chat not in push.owner_chats():
+            return "Тази команда е само за собственика на приложението."
+        try:
+            import botstate
+            return botstate.apply(cmd, arg.strip(), uid)
+        except ImportError:
+            return "Липсва библиотеката за криптиране на сървъра."
     if cmd in ("/info", "/matches"):
         if cur:
             return info_text(cur, {k.lower(): a for k, a in u.get("a", {}).items()})
@@ -185,7 +200,7 @@ def handle(d, chat, text, kn):
             n = 10
         return cand_text(max(0, min(n, 40)))
     if cmd in ("/start", "/help"):
-        return "Здравей! Аз съм ботът на Footy Radar.\n\n" + HELP
+        return "Здравей! Аз съм ботът на Footy Radar.\n\n" + HELP + (OWNER_HELP if chat in push.owner_chats() else "")
     if cmd == "/stop":
         d["u"].pop(chat, None)
         return "Спрях известията и изтрих списъка ти. За да ги пуснеш пак: /teams Отбор1|Отбор2"
@@ -222,13 +237,20 @@ def poll():
         r = json.loads(urllib.request.urlopen(url, timeout=25).read())
     except Exception as e:
         print("getUpdates грешка:", type(e).__name__); return False
-    if d.get("cm") != 1:
+    if d.get("cm") != 2:
         try:
             cmds = [("info", "Следващи срещи на моите отбори"), ("kandidati", "Отбори със серия без Х над 10"), ("teams", "Моите отбори"),
                     ("add", "Добави отбор"), ("remove", "Махни отбор"), ("stop", "Спри известията"), ("help", "Помощ")]
-            body = urllib.parse.urlencode({"commands": json.dumps([{"command": c, "description": t} for c, t in cmds], ensure_ascii=False)}).encode()
-            urllib.request.urlopen(urllib.request.Request(f"{push.api()}/bot{push.tg_token()}/setMyCommands", data=body), timeout=20).read()
-            d["cm"] = 1
+            own = [("zalozi", "Моите залози"), ("zalog", "Нов залог: отбор сума коеф"), ("spechelen", "Отборът е спечелен"),
+                   ("zagubil", "Отборът е загубен"), ("chaka", "Отборът чака мач"), ("iztrii", "Изтрий отбор от залозите")]
+            def setc(lst, scope=None):
+                f = {"commands": json.dumps([{"command": c, "description": t} for c, t in lst], ensure_ascii=False)}
+                if scope: f["scope"] = json.dumps(scope)
+                urllib.request.urlopen(urllib.request.Request(f"{push.api()}/bot{push.tg_token()}/setMyCommands", data=urllib.parse.urlencode(f).encode()), timeout=20).read()
+            setc(cmds)
+            for c in push.owner_chats():
+                setc(own + cmds, {"type": "chat", "chat_id": int(c)})
+            d["cm"] = 2
         except Exception as e:
             print("setMyCommands грешка:", type(e).__name__)
     kn = known(); n = 0
@@ -238,8 +260,9 @@ def poll():
         if not m.get("text") or (m.get("chat") or {}).get("type") != "private":
             continue
         chat = str(m["chat"]["id"]); n += 1
-        reply = handle(d, chat, m["text"], kn)
-        push.tg_send(chat, reply, kb=True)
+        reply = handle(d, chat, m["text"], kn, up["update_id"])
+        if reply:
+            push.tg_send(chat, reply, kb="owner" if chat in push.owner_chats() else True)
     print("съобщения към бота:", n, "· абонати:", len(d["u"]))
     if json.dumps(d, sort_keys=True) != before:
         save(d); return True

@@ -30,11 +30,14 @@ def owner_chats():
 KEYBOARD = {"keyboard": [[{"text": "/info"}, {"text": "/kandidati"}], [{"text": "/teams"}, {"text": "/help"}]],
             "resize_keyboard": True, "is_persistent": True}
 
+KEYBOARD_OWNER = {"keyboard": [[{"text": "/zalozi"}, {"text": "/info"}, {"text": "/kandidati"}], [{"text": "/teams"}, {"text": "/help"}]],
+                  "resize_keyboard": True, "is_persistent": True}
+
 def tg_send(chat, text, kb=False):
     """Едно съобщение до един чат (kb=True: постоянни бутони под полето за писане). Грешките се печатат без URL (съдържа токена)."""
     f = {"chat_id": chat, "text": text[:4000], "disable_web_page_preview": "true"}
     if kb:
-        f["reply_markup"] = json.dumps(KEYBOARD)
+        f["reply_markup"] = json.dumps(KEYBOARD_OWNER if kb == "owner" else KEYBOARD)
     data = urllib.parse.urlencode(f).encode()
     try:
         urllib.request.urlopen(urllib.request.Request(f"{api()}/bot{tg_token()}/sendMessage", data=data), timeout=20).read()
