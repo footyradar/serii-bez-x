@@ -239,7 +239,7 @@ def poll():
             continue
         chat = str(m["chat"]["id"]); n += 1
         reply = handle(d, chat, m["text"], kn)
-        push.tg_send(chat, reply)
+        push.tg_send(chat, reply, kb=True)
     print("съобщения към бота:", n, "· абонати:", len(d["u"]))
     if json.dumps(d, sort_keys=True) != before:
         save(d); return True
