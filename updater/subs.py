@@ -1,0 +1,157 @@
+"""Абонати на Telegram бота: всеки пише на бота свой списък отбори (/teams А|Б|В) и получава известия само за тях.
+Списъкът се пази КРИПТИРАН в data/subs.enc (ключ: тайната SUBS_KEY), защото хранилището е публично.
+Само stdlib: PBKDF2 + HMAC-SHA256 в режим CTR + HMAC таг (encrypt-then-MAC)."""
+import base64, difflib, hashlib, hmac, json, os, sys, urllib.parse, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import push
+
+FILE = os.environ.get("SUBS_FILE", "data/subs.enc")
+MAXT = 80
+
+def _keys(pw, salt):
+    k = hashlib.pbkdf2_hmac("sha256", pw.encode(), salt, 100000, 64)
+    return k[:32], k[32:]
+
+def _ks(ek, nonce, n):
+    out = b""; i = 0
+    while len(out) < n:
+        out += hmac.new(ek, nonce + i.to_bytes(8, "big"), hashlib.sha256).digest(); i += 1
+    return out[:n]
+
+def enc(obj, pw):
+    raw = json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
+    salt, nonce = os.urandom(16), os.urandom(16)
+    ek, mk = _keys(pw, salt)
+    ct = bytes(a ^ b for a, b in zip(raw, _ks(ek, nonce, len(raw))))
+    tag = hmac.new(mk, salt + nonce + ct, hashlib.sha256).digest()
+    return base64.b64encode(salt + nonce + ct + tag).decode()
+
+def dec(txt, pw):
+    b = base64.b64decode(txt)
+    salt, nonce, ct, tag = b[:16], b[16:32], b[32:-32], b[-32:]
+    ek, mk = _keys(pw, salt)
+    if not hmac.compare_digest(tag, hmac.new(mk, salt + nonce + ct, hashlib.sha256).digest()):
+        raise ValueError("грешен ключ или повреден файл")
+    return json.loads(bytes(a ^ b for a, b in zip(ct, _ks(ek, nonce, len(ct)))).decode())
+
+def key():
+    return os.environ.get("SUBS_KEY", "").strip()
+
+def load():
+    try:
+        return dec(open(FILE, encoding="utf-8").read().strip(), key())
+    except FileNotFoundError:
+        return {"off": 0, "u": {}}
+
+def save(d):
+    open(FILE, "w", encoding="utf-8").write(enc(d, key()))
+
+def users():
+    """{chat_id: {lower-case teams set}} без собствениците (те ползват NTFY_TEAMS)."""
+    try:
+        d = load()
+    except Exception as e:
+        print("абонати – не мога да прочета:", e); return {}
+    own = set(push.owner_chats())
+    return {c: v for c, v in d["u"].items() if c not in own and v.get("t")}
+
+def tkey(chat, text):
+    """Ключ за „вече изпратено“ без чат ID и отбор в явен вид (pre_sent.json е публичен)."""
+    return hashlib.sha256((key() + "|" + chat + "|" + text).encode()).hexdigest()[:16]
+
+HELP = ("Как работи:\n"
+        "• /teams Отбор1|Отбор2|Отбор3 – записвам твоите отбори (заменям стария списък)\n"
+        "• /teams – показвам списъка ти\n"
+        "• /add Отбор – добавям; /remove Отбор – махам (спечелен отбор)\n"
+        "• /stop – спирам известията\n\n"
+        "Най-лесно: в приложението Моето → Моите залози → „Отбори за бота“ копира готовото съобщение. Постави го тук.\n"
+        "Отговорът идва до ~30 мин. Ще получаваш известия за мачове на твоите отбори (около час преди мача), сутрешен списък и общите кандидати със серия над 10.")
+
+def known():
+    try:
+        s = json.load(open("data/site.json", encoding="utf-8"))
+    except Exception:
+        return {}
+    names = set(s.get("upc", {}).keys()) | {x[0] for x in s.get("stat", [])}
+    return {n.lower(): n for n in names}
+
+def parse(arg):
+    return [t.strip() for t in arg.replace("\n", "|").split("|") if t.strip()]
+
+def resolve(names, kn):
+    ok, warn = [], []
+    for n in names:
+        if n.lower() in kn:
+            ok.append(kn[n.lower()]); continue
+        m = difflib.get_close_matches(n.lower(), list(kn), n=1, cutoff=0.85)
+        if m:
+            ok.append(kn[m[0]]); warn.append(f"„{n}“ → {kn[m[0]]}")
+        else:
+            ok.append(n); warn.append(f"„{n}“ не го познавам (провери изписването)")
+    return list(dict.fromkeys(ok)), warn
+
+def handle(d, chat, text, kn):
+    u = d["u"].get(chat, {"t": []})
+    t = text.strip()
+    cmd, arg = "", t
+    if t.startswith("/"):
+        head, _, arg = t.partition(" ")
+        if "\n" in head:
+            head, _, rest = head.partition("\n"); arg = rest + ("\n" + arg if arg else "")
+        cmd = head.split("@")[0].lower()
+    elif "|" in t:
+        cmd = "/teams"
+    else:
+        return HELP
+    cur = u["t"]
+    if cmd in ("/start", "/help"):
+        return "Здравей! Аз съм ботът на Footy Radar.\n\n" + HELP
+    if cmd == "/stop":
+        d["u"].pop(chat, None)
+        return "Спрях известията и изтрих списъка ти. За да ги пуснеш пак: /teams Отбор1|Отбор2"
+    if cmd == "/teams" and not arg.strip():
+        return ("Твоите отбори (" + str(len(cur)) + "):\n" + "\n".join(cur)) if cur else "Още нямаш записани отбори. Пиши /teams Отбор1|Отбор2"
+    if cmd in ("/teams", "/add", "/remove"):
+        names, warn = resolve(parse(arg), kn)
+        if not names:
+            return "Не разпознах отбори. Пример: /teams Real Madrid CF|FC Barcelona"
+        if cmd == "/teams": new = names
+        elif cmd == "/add": new = list(dict.fromkeys(cur + names))
+        else:
+            rm = {n.lower() for n in names}; new = [x for x in cur if x.lower() not in rm]
+        if len(new) > MAXT:
+            return f"Най-много {MAXT} отбора."
+        u["t"] = new
+        d["u"][chat] = u
+        if not new:
+            d["u"].pop(chat, None)
+        msg = f"Записах {len(new)} отбора." if cmd != "/remove" else f"Готово, остават {len(new)} отбора."
+        if warn: msg += "\n⚠ " + "\n⚠ ".join(warn[:10])
+        return msg
+    return HELP
+
+def poll():
+    if not (key() and push.tg_token()):
+        print("абонати: няма SUBS_KEY или Telegram токен – пропускам"); return False
+    d = load(); before = json.dumps(d, sort_keys=True)
+    url = f"{push.api()}/bot{push.tg_token()}/getUpdates?" + urllib.parse.urlencode({"offset": d.get("off", 0), "timeout": 0})
+    try:
+        r = json.loads(urllib.request.urlopen(url, timeout=25).read())
+    except Exception as e:
+        print("getUpdates грешка:", type(e).__name__); return False
+    kn = known(); n = 0
+    for up in r.get("result", []):
+        d["off"] = max(d.get("off", 0), up["update_id"] + 1)
+        m = up.get("message") or {}
+        if not m.get("text") or (m.get("chat") or {}).get("type") != "private":
+            continue
+        chat = str(m["chat"]["id"]); n += 1
+        reply = handle(d, chat, m["text"], kn)
+        push.tg_send(chat, reply)
+    print("съобщения към бота:", n, "· абонати:", len(d["u"]))
+    if json.dumps(d, sort_keys=True) != before:
+        save(d); return True
+    return False
+
+if __name__ == "__main__":
+    poll()

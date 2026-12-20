@@ -10,13 +10,15 @@ def hdr(t):
     import base64
     return "=?UTF-8?B?" + base64.b64encode(t.encode("utf-8")).decode() + "?="
 
-topic = os.environ.get("NTFY_TOPIC", "").strip()
 own = {t.strip().lower() for t in os.environ.get("NTFY_TEAMS", "").split("|") if t.strip()}
-if not push.configured() or not own:
-    print("няма канал за известия (ntfy/Telegram) или NTFY_TEAMS – нищо за правене"); sys.exit(0)
 tz = ZoneInfo("Europe/Vienna")
 now = datetime.fromisoformat(os.environ["PRE_NOW"]).replace(tzinfo=tz) if os.environ.get("PRE_NOW") else datetime.now(tz)
 LO, HI = timedelta(minutes=40), timedelta(minutes=100)       # известие 40-100 мин. преди началото
+try:
+    import subs
+    subs.poll()                                              # приема /teams от абонатите (само ако има SUBS_KEY)
+except Exception as e:
+    print("абонати – грешка:", type(e).__name__, e)
 site = json.load(open("data/site.json", encoding="utf-8"))
 st = {x[0]: x for x in site.get("stat", [])}
 mp = {(e[2], e[3], e[0][:10]): e for e in site.get("mp", [])}
@@ -26,32 +28,56 @@ except Exception:
     sent = {}
 cut = (now - timedelta(days=3)).strftime("%Y-%m-%d")
 sent = {k: v for k, v in sent.items() if v >= cut}
-rows = []
-for t, lst in site.get("upc", {}).items():
-    if t.lower() not in own or not lst:
-        continue
-    u = lst[0]
-    ko = datetime.fromisoformat(u[0]).replace(tzinfo=tz)
-    key = f"{t}|{u[0]}"
-    if not LO <= ko - now <= HI or key in sent:
-        continue
-    s = st.get(t) or []
-    parts = [f"{u[0][11:16]} {t} {'дома срещу' if u[1] else 'гостува на'} {u[2]}"]
-    if len(s) > 2: parts.append(f"серия {s[2]} без Х")
-    if u[3] is not None: parts.append(f"потенциал {round(u[3] * 100)}%")
-    if len(s) > 5 and s[5]: parts.append(f"коеф. Х {s[5]}")
-    h, a = (t, u[2]) if u[1] else (u[2], t)
-    e = mp.get((h, a, u[0][:10]))
-    if e: parts.append(f"модел за Х {round(e[4][1] * 100)}%")
-    rows.append((key, " · ".join(parts)))
-print("известия:", len(rows))
-if rows:
-    body = "\n".join(r[1] for r in rows)
-    if os.environ.get("PRE_DRY"):
-        print(body)
-    else:
-        push.send("Скоро мач на твой отбор", body, "high")
-        print("изпратено")
-    for k, _ in rows:
-        sent[k] = now.strftime("%Y-%m-%d")
-    json.dump(sent, open("data/pre_sent.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+
+def rows_for(teams, who=""):
+    rows = []
+    for t, lst in site.get("upc", {}).items():
+        if t.lower() not in teams or not lst:
+            continue
+        u = lst[0]
+        ko = datetime.fromisoformat(u[0]).replace(tzinfo=tz)
+        key = subs.tkey(who, f"{t}|{u[0]}") if who else f"{t}|{u[0]}"
+        if not LO <= ko - now <= HI or key in sent:
+            continue
+        s = st.get(t) or []
+        parts = [f"{u[0][11:16]} {t} {'дома срещу' if u[1] else 'гостува на'} {u[2]}"]
+        if len(s) > 2: parts.append(f"серия {s[2]} без Х")
+        if u[3] is not None: parts.append(f"потенциал {round(u[3] * 100)}%")
+        if len(s) > 5 and s[5]: parts.append(f"коеф. Х {s[5]}")
+        h, a = (t, u[2]) if u[1] else (u[2], t)
+        e = mp.get((h, a, u[0][:10]))
+        if e: parts.append(f"модел за Х {round(e[4][1] * 100)}%")
+        rows.append((key, " · ".join(parts)))
+    return rows
+
+dry = bool(os.environ.get("PRE_DRY"))
+stamp = now.strftime("%Y-%m-%d")
+if push.configured() and own:
+    rows = rows_for(own)
+    print("известия:", len(rows))
+    if rows:
+        body = "\n".join(r[1] for r in rows)
+        if dry:
+            print(body)
+        else:
+            push.send("Скоро мач на твой отбор", body, "high"); print("изпратено")
+        for k, _ in rows:
+            sent[k] = stamp
+else:
+    print("собственик: няма канал или NTFY_TEAMS")
+try:
+    if push.tg_token():
+        for chat, v in subs.users().items():
+            rows = rows_for({x.lower() for x in v["t"]}, chat)
+            if not rows:
+                continue
+            body = "\n".join(r[1] for r in rows)
+            if dry:
+                print("абонат", subs.tkey(chat, "")[:4], "->", body)
+            else:
+                push.tg_send(chat, "Скоро мач на твой отбор\n" + body)
+            for k, _ in rows:
+                sent[k] = stamp
+except Exception as e:
+    print("известия за абонати – грешка:", type(e).__name__)
+json.dump(sent, open("data/pre_sent.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)

@@ -53,6 +53,13 @@ jobs:
           NTFY_TEAMS: ${{ secrets.NTFY_TEAMS }}
           NTFY_TEST: ${{ github.event.inputs.test_notification }}
         run: python -u updater/notify.py /tmp/old_site.json
+      - name: Известия за абонатите на бота
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SUBS_KEY: ${{ secrets.SUBS_KEY }}
+        run: python -u updater/usernotify.py /tmp/old_site.json
       - name: Запис в проекта
         if: always()
         run: |

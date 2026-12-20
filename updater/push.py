@@ -18,17 +18,30 @@ def _ntfy(title, body, prio):
                                  headers={"Title": _hdr(title), "Priority": prio})
     urllib.request.urlopen(req, timeout=20).read()
 
+def api():
+    return os.environ.get("TG_API", "https://api.telegram.org")
+
+def tg_token():
+    return os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+
+def owner_chats():
+    return [c.strip() for c in os.environ.get("TELEGRAM_CHAT_ID", "").split(",") if c.strip()]
+
+def tg_send(chat, text):
+    """Едно съобщение до един чат. Грешките се печатат без URL (съдържа токена)."""
+    data = urllib.parse.urlencode({"chat_id": chat, "text": text[:4000], "disable_web_page_preview": "true"}).encode()
+    try:
+        urllib.request.urlopen(urllib.request.Request(f"{api()}/bot{tg_token()}/sendMessage", data=data), timeout=20).read()
+        return True
+    except urllib.error.HTTPError as e:
+        print("Telegram грешка:", e.code, "- провери токена и чата")
+    except Exception as e:
+        print("Telegram грешка:", type(e).__name__)
+    return False
+
 def _tg(title, body):
-    tok = os.environ["TELEGRAM_BOT_TOKEN"].strip()
-    text = f"{title}\n{body}"[:4000]
-    for cid in [c.strip() for c in os.environ["TELEGRAM_CHAT_ID"].split(",") if c.strip()]:
-        data = urllib.parse.urlencode({"chat_id": cid, "text": text, "disable_web_page_preview": "true"}).encode()
-        try:
-            urllib.request.urlopen(urllib.request.Request(f"https://api.telegram.org/bot{tok}/sendMessage", data=data), timeout=20).read()
-        except urllib.error.HTTPError as e:            # без URL в изхода (съдържа токена)
-            print("Telegram грешка:", e.code, "- провери токена и чата")
-        except Exception as e:
-            print("Telegram грешка:", type(e).__name__)
+    for cid in owner_chats():
+        tg_send(cid, f"{title}\n{body}")
 
 def send(title, body, prio="default"):
     sent = False
