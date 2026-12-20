@@ -20,6 +20,8 @@ jobs:
       - name: Известие
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NTFY_TEAMS: ${{ secrets.NTFY_TEAMS }}
         run: python -u updater/prematch.py
       - name: Запис на изпратените

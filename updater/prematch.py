@@ -1,5 +1,7 @@
 """Известие около час преди мач на твои отбори (пуска се на всеки 30 мин.). Ползва NTFY_TOPIC и NTFY_TEAMS."""
 import json, os, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import push
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -10,8 +12,8 @@ def hdr(t):
 
 topic = os.environ.get("NTFY_TOPIC", "").strip()
 own = {t.strip().lower() for t in os.environ.get("NTFY_TEAMS", "").split("|") if t.strip()}
-if not topic or not own:
-    print("няма NTFY_TOPIC или NTFY_TEAMS – нищо за правене"); sys.exit(0)
+if not push.configured() or not own:
+    print("няма канал за известия (ntfy/Telegram) или NTFY_TEAMS – нищо за правене"); sys.exit(0)
 tz = ZoneInfo("Europe/Vienna")
 now = datetime.fromisoformat(os.environ["PRE_NOW"]).replace(tzinfo=tz) if os.environ.get("PRE_NOW") else datetime.now(tz)
 LO, HI = timedelta(minutes=40), timedelta(minutes=100)       # известие 40-100 мин. преди началото
@@ -48,8 +50,7 @@ if rows:
     if os.environ.get("PRE_DRY"):
         print(body)
     else:
-        urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + topic, data=body.encode("utf-8"),
-            headers={"Title": hdr("Скоро мач на твой отбор"), "Priority": "high"}), timeout=20).read()
+        push.send("Скоро мач на твой отбор", body, "high")
         print("изпратено")
     for k, _ in rows:
         sent[k] = now.strftime("%Y-%m-%d")

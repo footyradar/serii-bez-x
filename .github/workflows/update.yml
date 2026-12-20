@@ -48,6 +48,8 @@ jobs:
         continue-on-error: true
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NTFY_TEAMS: ${{ secrets.NTFY_TEAMS }}
           NTFY_TEST: ${{ github.event.inputs.test_notification }}
         run: python -u updater/notify.py /tmp/old_site.json
