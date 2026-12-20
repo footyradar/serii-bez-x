@@ -1,10 +1,10 @@
 {
- "_време": "2026-12-20T15:44:39Z",
- "Premier League": "ОК: 377 мача (football-data.org)",
+ "_време": "2026-12-20T18:54:19Z",
+ "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
- "La Liga": "ОК: 379 мача (football-data.org)",
+ "La Liga": "ОК: 378 мача (football-data.org)",
  "Bundesliga": "ОК: 305 мача (football-data.org)",
- "Serie A": "ОК: 378 мача (football-data.org)",
+ "Serie A": "ОК: 379 мача (football-data.org)",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 306 мача (football-data.org)",
  "Primeira Liga": "ОК: 305 мача (football-data.org)",
@@ -45,15 +45,19 @@
   "Premier League: Brighton and Hove Albion - Ipswich Town",
   "Premier League: Sunderland - Crystal Palace",
   "Premier League: Nottingham Forest - Everton",
+  "Premier League: Arsenal - Manchester United",
   "La Liga: Rayo Vallecano - Málaga",
   "La Liga: Celta Vigo - Atlético Madrid",
+  "La Liga: Alavés - Elche CF",
+  "La Liga: Getafe - Levante",
   "Bundesliga: SC Freiburg - VfB Stuttgart",
+  "Bundesliga: Union Berlin - TSG Hoffenheim",
+  "Bundesliga: FC Schalke 04 - Borussia Monchengladbach",
   "Serie A: Fiorentina - Bologna",
   "Serie A: Torino - Cagliari",
   "Serie A: Venezia - Monza",
-  "Eredivisie: NEC Nijmegen - ADO Den Haag",
-  "Eredivisie: Feyenoord - FC Twente Enschede",
-  "Eredivisie: SC Cambuur - Groningen",
-  "Primeira Liga: Nacional - Moreirense FC"
+  "Serie A: Genoa - Udinese",
+  "Primeira Liga: Nacional - Moreirense FC",
+  "Primeira Liga: CF Estrela - CS Maritimo"
  ]
 }
