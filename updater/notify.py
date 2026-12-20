@@ -47,6 +47,39 @@ try:
     digest()
 except Exception as e:
     print("сутрешно известие – грешка:", e)
+def candidates():
+    """Сутрин: отбори със серия без Х над NTFY_CAND_MIN (по подразбиране 10) и мач днес или утре. Не изисква твои отбори."""
+    if os.environ.get("NTFY_CAND", "true") == "false" or os.environ.get("NTFY_TEST") == "true":
+        return
+    if os.environ.get("GITHUB_EVENT_NAME") != "schedule" and not os.environ.get("CAND_FORCE"):
+        return
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("Europe/Vienna"))
+    if not os.environ.get("CAND_FORCE") and not 7 <= now.hour <= 9:
+        return
+    mn = int(os.environ.get("NTFY_CAND_MIN", "10"))
+    days = {now.strftime("%Y-%m-%d"), (now + timedelta(days=1)).strftime("%Y-%m-%d")}
+    site = json.load(open("data/site.json", encoding="utf-8"))
+    rows = []
+    for x in site.get("stat", []):
+        if len(x) > 6 and x[2] > mn and x[3] and x[3][:10] in days:
+            pot = f" · потенциал {round(x[7]*100)}%" if len(x) > 7 and x[7] is not None else ""
+            odd = f" · коеф. Х {x[5]}" if x[5] else ""
+            d = "днес" if x[3][:10] == now.strftime("%Y-%m-%d") else "утре"
+            rows.append((-x[2], f"{x[0]} ({x[1]}): {x[2]} мача без Х · {d} {x[3][11:16]} {x[4]} срещу {x[6]}{pot}{odd}"))
+    rows.sort()
+    print("кандидати над", mn, ":", len(rows))
+    if rows:
+        if os.environ.get("CAND_DRY"):
+            print("\n".join(r[1] for r in rows[:15]))
+        else:
+            push.send(f"Кандидати: серия без Х над {mn}", "\n".join(r[1] for r in rows[:15]))
+            print("известието за кандидати е изпратено")
+try:
+    candidates()
+except Exception as e:
+    print("кандидати – грешка:", e)
 try:
     old = json.load(open(sys.argv[1], encoding="utf-8"))
 except Exception:
