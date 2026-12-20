@@ -60,7 +60,7 @@ def tkey(chat, text):
     return hashlib.sha256((key() + "|" + chat + "|" + text).encode()).hexdigest()[:16]
 
 HELP = ("Как работи:\n"
-        "• /teams Отбор1|Отбор2|Отбор3 – записвам твоите отбори (заменям стария списък)\n"
+        "• /teams Отбор1~120|Отбор2~35.5 – записвам отборите (заменям стария списък); числото след ~ е колко е заложено на отбора (по желание)\n"
         "• /teams – показвам списъка ти\n"
         "• /add Отбор – добавям; /remove Отбор – махам (спечелен отбор)\n"
         "• /stop – спирам известията\n\n"
@@ -76,19 +76,35 @@ def known():
     return {n.lower(): n for n in names}
 
 def parse(arg):
-    return [t.strip() for t in arg.replace("\n", "|").split("|") if t.strip()]
+    """-> [(име, сума или None)]; сумата е по желание: Отбор~383.77"""
+    out = []
+    for t in arg.replace("\n", "|").split("|"):
+        n, _, a = t.strip().partition("~")
+        n = n.strip()
+        if not n:
+            continue
+        try:
+            v = float(a.strip().replace(",", ".")) if a.strip() else None
+        except ValueError:
+            v = None
+        out.append((n, v))
+    return out
 
-def resolve(names, kn):
-    ok, warn = [], []
-    for n in names:
+def resolve(pairs, kn):
+    ok, warn, am = [], [], {}
+    for n, v in pairs:
+        pre = len(ok)
         if n.lower() in kn:
-            ok.append(kn[n.lower()]); continue
-        m = difflib.get_close_matches(n.lower(), list(kn), n=1, cutoff=0.85)
-        if m:
-            ok.append(kn[m[0]]); warn.append(f"„{n}“ → {kn[m[0]]}")
+            ok.append(kn[n.lower()])
         else:
-            ok.append(n); warn.append(f"„{n}“ не го познавам (провери изписването)")
-    return list(dict.fromkeys(ok)), warn
+            m = difflib.get_close_matches(n.lower(), list(kn), n=1, cutoff=0.85)
+            if m:
+                ok.append(kn[m[0]]); warn.append(f"„{n}“ → {kn[m[0]]}")
+            else:
+                ok.append(n); warn.append(f"„{n}“ не го познавам (провери изписването)")
+        if v is not None:
+            am[ok[-1]] = v
+    return list(dict.fromkeys(ok)), warn, am
 
 def handle(d, chat, text, kn):
     u = d["u"].get(chat, {"t": []})
@@ -110,18 +126,21 @@ def handle(d, chat, text, kn):
         d["u"].pop(chat, None)
         return "Спрях известията и изтрих списъка ти. За да ги пуснеш пак: /teams Отбор1|Отбор2"
     if cmd == "/teams" and not arg.strip():
-        return ("Твоите отбори (" + str(len(cur)) + "):\n" + "\n".join(cur)) if cur else "Още нямаш записани отбори. Пиши /teams Отбор1|Отбор2"
+        a = u.get("a", {})
+        return ("Твоите отбори (" + str(len(cur)) + "):\n" + "\n".join(c + (f" · заложено {push.eur(a[c])}" if c in a else "") for c in cur)) if cur else "Още нямаш записани отбори. Пиши /teams Отбор1|Отбор2"
     if cmd in ("/teams", "/add", "/remove"):
-        names, warn = resolve(parse(arg), kn)
+        names, warn, am = resolve(parse(arg), kn)
         if not names:
             return "Не разпознах отбори. Пример: /teams Real Madrid CF|FC Barcelona"
-        if cmd == "/teams": new = names
-        elif cmd == "/add": new = list(dict.fromkeys(cur + names))
+        cura = dict(u.get("a", {}))
+        if cmd == "/teams": new = names; cura = am
+        elif cmd == "/add": new = list(dict.fromkeys(cur + names)); cura.update(am)
         else:
             rm = {n.lower() for n in names}; new = [x for x in cur if x.lower() not in rm]
+            cura = {k: a for k, a in cura.items() if k.lower() not in rm}
         if len(new) > MAXT:
             return f"Най-много {MAXT} отбора."
-        u["t"] = new
+        u["t"] = new; u["a"] = {k: a for k, a in cura.items() if k in new}
         d["u"][chat] = u
         if not new:
             d["u"].pop(chat, None)

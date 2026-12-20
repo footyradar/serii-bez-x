@@ -41,6 +41,7 @@ prev = {x[0]: x[2] for x in (old or {}).get("stat", [])}
 seen = {(x[1], x[3]) for x in (old or {}).get("broken", [])}
 for chat, v in U.items():
     own = {t.lower() for t in v["t"]}
+    amt = {k.lower(): a for k, a in v.get("a", {}).items()}
     if morning:
         rows = []
         for t, lst in new.get("upc", {}).items():
@@ -49,7 +50,7 @@ for chat, v in U.items():
                 pot = f" · потенциал {round(u[3]*100)}%" if u[3] is not None else ""
                 odd = f" · коеф. Х {s[5]}" if len(s) > 5 and s[5] else ""
                 strk = f" · серия {s[2]}" if len(s) > 2 else ""
-                rows.append((u[0][11:16], f"{u[0][11:16]} {t} {'дома срещу' if u[1] else 'гостува на'} {u[2]}{strk}{pot}{odd}"))
+                rows.append((u[0][11:16], f"{u[0][11:16]} {t} {'дома срещу' if u[1] else 'гостува на'} {u[2]}{strk}{pot}{odd}{push.staked(amt, t)}"))
         if rows:
             rows.sort(); out(chat, "Днес играят твои отбори", "\n".join(r[1] for r in rows))
         if cand:
@@ -63,7 +64,7 @@ for chat, v in U.items():
             if [q for q in th if prev[t] < q <= s_]:
                 nxt = f" · следва {x[3][:10]} {x[4]} срещу {x[6]}" if len(x) > 6 and x[3] and x[6] else ""
                 odd = f" · коеф. Х {x[5]}" if len(x) > 5 and x[5] else ""
-                rr.append(f"{t} ({x[1]}): {s_} мача без Х{nxt}{odd}")
+                rr.append(f"{t} ({x[1]}): {s_} мача без Х{nxt}{odd}{push.staked(amt, t)}")
     if rr:
         out(chat, "Серия на твой отбор расте", "\n".join(rr[:15]))
     br = [x for x in new.get("broken", []) if (x[1], x[3]) not in seen and x[1].lower() in own]

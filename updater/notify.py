@@ -24,7 +24,7 @@ def digest():
     now = datetime.now(ZoneInfo("Europe/Vienna"))
     if not 7 <= now.hour <= 9:
         return
-    own = {t.strip().lower() for t in os.environ.get("NTFY_TEAMS", "").split("|") if t.strip()}
+    own, amt = push.parse_teams(os.environ.get("NTFY_TEAMS", ""))
     if not own:
         return
     site = json.load(open("data/site.json", encoding="utf-8"))
@@ -38,7 +38,7 @@ def digest():
             odd = f" · коеф. Х {s[5]}" if len(s) > 5 and s[5] else ""
             strk = f" · серия {s[2]}" if len(s) > 2 else ""
             hh = u[0][11:16]          # времената в site.json вече са австрийски
-            rows.append((hh, f"{hh} {t} {'дома срещу' if u[1] else 'гостува на'} {u[2]}{strk}{pot}{odd}"))
+            rows.append((hh, f"{hh} {t} {'дома срещу' if u[1] else 'гостува на'} {u[2]}{strk}{pot}{odd}{push.staked(amt, t)}"))
     print("днес играят твои отбори:", len(rows))
     if rows:
         rows.sort()
@@ -85,7 +85,7 @@ try:
 except Exception:
     print("няма стар файл – без известия (първо пускане)"); sys.exit(0)
 new = json.load(open("data/site.json", encoding="utf-8"))
-own = {t.strip().lower() for t in os.environ.get("NTFY_TEAMS", "").split("|") if t.strip()}
+own, amt = push.parse_teams(os.environ.get("NTFY_TEAMS", ""))
 def reach():
     """Известие, когато серия без Х стигне праг: за твоите отбори 6/8/10/12, за останалите 10/12/15."""
     th_own = [int(v) for v in os.environ.get("NTFY_REACH", "6,8,10,12").split(",") if v.strip().isdigit()]
@@ -102,7 +102,7 @@ def reach():
             continue
         nxt = f" · следва {x[3][:10]} {x[4]} срещу {x[6]}" if len(x) > 6 and x[3] and x[6] else ""
         odd = f" · коеф. Х {x[5]}" if len(x) > 5 and x[5] else ""
-        rows.append((not mine, -st_, ("★ " if mine else "") + f"{t} ({x[1]}): {st_} мача без Х{nxt}{odd}"))
+        rows.append((not mine, -st_, ("★ " if mine else "") + f"{t} ({x[1]}): {st_} мача без Х{nxt}{odd}{push.staked(amt, t) if mine else ''}"))
     rows.sort()
     print("серии, стигнали праг:", len(rows))
     if rows:
@@ -112,7 +112,7 @@ try:
 except Exception as e:
     print("известие за праг – грешка:", e)
 seen = {(x[1], x[3]) for x in old.get("broken", [])}      # отбор + дължина на серията (не зависи от датата/часовата зона)
-own = {t.strip().lower() for t in os.environ.get("NTFY_TEAMS", "").split("|") if t.strip()}
+own, amt = push.parse_teams(os.environ.get("NTFY_TEAMS", ""))
 fresh = [x for x in new.get("broken", []) if (x[1], x[3]) not in seen and (x[3] >= MIN or x[1].lower() in own)]
 fresh.sort(key=lambda x: -x[3])
 print("нови счупени серии:", len(fresh))

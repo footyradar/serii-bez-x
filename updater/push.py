@@ -53,3 +53,29 @@ def send(title, body, prio="default"):
     if tg_on():
         _tg(title, body); sent = True
     return sent
+
+def parse_teams(raw):
+    """"Отбор~383.77|Друг" -> ({малки букви}, {малки букви: заложена сума}). Сумата е по желание."""
+    names, amt = set(), {}
+    for t in str(raw).replace("\n", "|").split("|"):
+        t = t.strip()
+        if not t:
+            continue
+        n, _, a = t.partition("~")
+        n = n.strip()
+        if not n:
+            continue
+        names.add(n.lower())
+        try:
+            if a.strip():
+                amt[n.lower()] = float(a.strip().replace(",", "."))
+        except ValueError:
+            pass
+    return names, amt
+
+def eur(v):
+    return f"{v:,.2f}".replace(",", " ").replace(".", ",") + " €"
+
+def staked(amt, team):
+    v = amt.get(team.lower())
+    return f" · заложено {eur(v)}" if v else ""

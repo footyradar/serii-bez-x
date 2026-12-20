@@ -10,7 +10,7 @@ def hdr(t):
     import base64
     return "=?UTF-8?B?" + base64.b64encode(t.encode("utf-8")).decode() + "?="
 
-own = {t.strip().lower() for t in os.environ.get("NTFY_TEAMS", "").split("|") if t.strip()}
+own, amt = push.parse_teams(os.environ.get("NTFY_TEAMS", ""))
 tz = ZoneInfo("Europe/Vienna")
 now = datetime.fromisoformat(os.environ["PRE_NOW"]).replace(tzinfo=tz) if os.environ.get("PRE_NOW") else datetime.now(tz)
 LO, HI = timedelta(minutes=40), timedelta(minutes=100)       # известие 40-100 мин. преди началото
@@ -28,7 +28,7 @@ except Exception:
 cut = (now - timedelta(days=3)).strftime("%Y-%m-%d")
 sent = {k: v for k, v in sent.items() if v >= cut}
 
-def rows_for(teams, who=""):
+def rows_for(teams, who="", amt={}):
     rows = []
     for t, lst in site.get("upc", {}).items():
         if t.lower() not in teams or not lst:
@@ -46,13 +46,14 @@ def rows_for(teams, who=""):
         h, a = (t, u[2]) if u[1] else (u[2], t)
         e = mp.get((h, a, u[0][:10]))
         if e: parts.append(f"модел за Х {round(e[4][1] * 100)}%")
-        rows.append((key, " · ".join(parts)))
+        parts_s = " · ".join(parts) + push.staked(amt, t)
+        rows.append((key, parts_s))
     return rows
 
 dry = bool(os.environ.get("PRE_DRY"))
 stamp = now.strftime("%Y-%m-%d")
 if push.configured() and own:
-    rows = rows_for(own)
+    rows = rows_for(own, "", amt)
     print("известия:", len(rows))
     if rows:
         body = "\n".join(r[1] for r in rows)
@@ -67,7 +68,7 @@ else:
 try:
     if push.tg_token():
         for chat, v in subs.users().items():
-            rows = rows_for({x.lower() for x in v["t"]}, chat)
+            rows = rows_for({x.lower() for x in v["t"]}, chat, {k.lower(): a for k, a in v.get("a", {}).items()})
             if not rows:
                 continue
             body = "\n".join(r[1] for r in rows)
