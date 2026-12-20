@@ -30,4 +30,10 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data/pre_sent.json || true
-          git diff --cached --quiet || (git commit -m "Изпратени известия" && git pull --rebase -X theirs -q && git push)
+          git diff --cached --quiet || {
+            git commit -m "Изпратени известия"
+            for i in 1 2 3 4 5; do
+              git pull --rebase -X theirs -q && git push && break
+              echo "push не успя ($i), опитвам пак"; sleep $((i * 4))
+            done
+          }
