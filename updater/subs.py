@@ -61,6 +61,7 @@ def tkey(chat, text):
 
 HELP = ("Как работи:\n"
         "• /teams Отбор1~120|Отбор2~35.5 – записвам отборите (заменям стария списък); числото след ~ е колко е заложено на отбора (по желание)\n"
+        "• /info – кога играят следващите ти срещи (серия, потенциал, коефициент, заложено)\n"
         "• /teams – показвам списъка ти\n"
         "• /add Отбор – добавям; /remove Отбор – махам (спечелен отбор)\n"
         "• /stop – спирам известията\n\n"
@@ -74,6 +75,38 @@ def known():
         return {}
     names = set(s.get("upc", {}).keys()) | {x[0] for x in s.get("stat", [])}
     return {n.lower(): n for n in names}
+
+def info_text(teams, amt):
+    """Следващите срещи на списък отбори (по време), със серия, потенциал, коефициент и заложена сума."""
+    try:
+        site = json.load(open("data/site.json", encoding="utf-8"))
+    except Exception:
+        return "Нямам данни в момента, опитай по-късно."
+    upc = {k.lower(): (k, v) for k, v in site.get("upc", {}).items()}
+    st = {x[0].lower(): x for x in site.get("stat", [])}
+    rows, nomatch = [], []
+    for t in teams:
+        k = t.lower()
+        name, lst = upc.get(k, (t, []))
+        s_ = st.get(k) or []
+        base = []
+        if len(s_) > 2: base.append(f"серия {s_[2]} без Х")
+        if lst:
+            u = lst[0]
+            when = f"{u[0][8:10]}.{u[0][5:7]} {u[0][11:16]}"
+            line = f"{when} {name} {'дома срещу' if u[1] else 'гостува на'} {u[2]}"
+            if u[3] is not None: base.append(f"потенциал {round(u[3]*100)}%")
+            if len(s_) > 5 and s_[5]: base.append(f"коеф. Х {s_[5]}")
+            a = amt.get(k) or amt.get(name.lower())
+            if a: base.append(f"заложено {push.eur(a)}")
+            rows.append((u[0], line + (" · " + " · ".join(base) if base else "")))
+        else:
+            a = amt.get(k)
+            if a: base.append(f"заложено {push.eur(a)}")
+            nomatch.append(f"{name}: няма обявен мач" + (" · " + " · ".join(base) if base else ""))
+    rows.sort()
+    out = [r[1] for r in rows] + nomatch
+    return ("Следващи срещи на твоите отбори:\n" + "\n".join(out)) if out else "Нямаш записани отбори. Пиши /teams Отбор1|Отбор2"
 
 def parse(arg):
     """-> [(име, сума или None)]; сумата е по желание: Отбор~383.77"""
@@ -120,6 +153,13 @@ def handle(d, chat, text, kn):
     else:
         return HELP
     cur = u["t"]
+    if cmd in ("/info", "/matches"):
+        if cur:
+            return info_text(cur, {k.lower(): a for k, a in u.get("a", {}).items()})
+        if chat in push.owner_chats():
+            names, amt = push.parse_teams(os.environ.get("NTFY_TEAMS", ""))
+            return info_text(sorted(names), amt)
+        return "Още нямаш записани отбори. Пиши /teams Отбор1|Отбор2"
     if cmd in ("/start", "/help"):
         return "Здравей! Аз съм ботът на Footy Radar.\n\n" + HELP
     if cmd == "/stop":

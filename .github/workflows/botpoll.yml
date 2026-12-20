@@ -23,6 +23,8 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           SUBS_KEY: ${{ secrets.SUBS_KEY }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NTFY_TEAMS: ${{ secrets.NTFY_TEAMS }}
         run: python -u updater/subs.py
       - name: Запис на списъците
         run: |
