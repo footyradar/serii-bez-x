@@ -1,5 +1,5 @@
 {
- "_време": "2026-12-21T22:28:37Z",
+ "_време": "2026-12-21T22:31:04Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
@@ -7,7 +7,7 @@
  "Serie A": "ОК: 380 мача (football-data.org)",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 306 мача (football-data.org)",
- "Primeira Liga": "ОК: 305 мача (football-data.org)",
+ "Primeira Liga": "ОК: 306 мача (football-data.org)",
  "Brasileirao": "ОК: 380 мача (football-data.org)",
  "fixtures.csv": "редове: 179, по Div: B1=9, D1=9, D2=9, E0=10, E1=12, E2=12, E3=12, EC=12, G1=7, I1=10, I2=10, N1=9, P1=7, SC0=6, SC1=5, SC2=5, SC3=5, SP1=10, SP2=11, T1=9",
  "League One": "ОК: 219 мача, 12 предстоящи",
@@ -42,9 +42,6 @@
  "USA MLS": "ОК: 537 мача, 1 предстоящи",
  "odds": "от кеш: 126 мача",
  "несвързани_коефициенти": [
-  "Premier League: Chelsea - Aston Villa",
-  "La Liga: Athletic Bilbao - Real Betis",
-  "Primeira Liga: Rio Ave FC - Benfica",
-  "Primeira Liga: Famalicão - FC Porto"
+  "La Liga: Athletic Bilbao - Real Betis"
  ]
 }
