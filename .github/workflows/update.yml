@@ -99,6 +99,13 @@ jobs:
         with:
           path: _site
       - id: deploy
+        continue-on-error: true      # понякога GitHub не вижда качения файл веднага – пробваме втори път
+        uses: actions/deploy-pages@v4
+      - name: Пауза преди повторен опит
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - name: Публикуване – втори опит
+        if: steps.deploy.outcome == 'failure'
         uses: actions/deploy-pages@v4
       - name: Аларма при грешка
         if: failure()
