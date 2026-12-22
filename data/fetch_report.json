@@ -1,5 +1,5 @@
 {
- "_време": "2026-12-22T18:58:27Z",
+ "_време": "2026-12-22T21:45:52Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
@@ -7,7 +7,7 @@
  "Serie A": "ОК: 380 мача (football-data.org)",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 306 мача (football-data.org)",
- "Primeira Liga": "ОК: 305 мача (football-data.org)",
+ "Primeira Liga": "ОК: 306 мача (football-data.org)",
  "Brasileirao": "ОК: 380 мача (football-data.org)",
  "fixtures.csv": "редове: 10, по Div: E2=1, G1=1, P1=2, SC1=2, SC2=2, SC3=2",
  "League One": "ОК: 231 мача, 1 предстоящи",
@@ -42,7 +42,6 @@
  "USA MLS": "ОК: 538 мача, 1 предстоящи",
  "odds": "от кеш: 125 мача",
  "несвързани_коефициенти": [
-  "La Liga: Valencia - Málaga",
-  "Primeira Liga: Braga - Académico de Viseu"
+  "La Liga: Valencia - Málaga"
  ]
 }
