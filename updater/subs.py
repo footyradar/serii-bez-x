@@ -190,7 +190,7 @@ def handle(d, chat, text, kn, uid=0):
         if cur:
             return info_text(cur, {k.lower(): a for k, a in u.get("a", {}).items()})
         if chat in push.owner_chats():
-            names, amt = push.parse_teams(os.environ.get("NTFY_TEAMS", ""))
+            names, amt = push.owner_teams()
             return info_text(sorted(names), amt)
         return "Още нямаш записани отбори. Пиши /teams Отбор1|Отбор2"
     if cmd in ("/kandidati", "/candidates", "/k"):

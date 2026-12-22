@@ -32,6 +32,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Библиотека за криптиране
+        run: pip install -q cryptography
+        continue-on-error: true
       - name: Запазване на старите данни
         run: cp data/site.json /tmp/old_site.json || true
       - name: Теглене на данните
@@ -51,6 +54,7 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NTFY_TEAMS: ${{ secrets.NTFY_TEAMS }}
+          SYNC_PASS: ${{ secrets.SYNC_PASS }}
           NTFY_TEST: ${{ github.event.inputs.test_notification }}
         run: python -u updater/notify.py /tmp/old_site.json
       - name: Известия за абонатите на бота
@@ -88,3 +92,9 @@ jobs:
           path: _site
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Аларма при грешка
+        if: failure()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -u updater/alert.py "обновяване на данните"

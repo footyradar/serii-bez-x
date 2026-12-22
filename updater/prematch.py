@@ -10,7 +10,7 @@ def hdr(t):
     import base64
     return "=?UTF-8?B?" + base64.b64encode(t.encode("utf-8")).decode() + "?="
 
-own, amt = push.parse_teams(os.environ.get("NTFY_TEAMS", ""))
+own, amt = push.owner_teams()
 tz = ZoneInfo("Europe/Vienna")
 now = datetime.fromisoformat(os.environ["PRE_NOW"]).replace(tzinfo=tz) if os.environ.get("PRE_NOW") else datetime.now(tz)
 LO, HI = timedelta(minutes=40), timedelta(minutes=100)       # известие 40-100 мин. преди началото

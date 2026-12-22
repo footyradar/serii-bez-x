@@ -88,3 +88,33 @@ def eur(v):
 def staked(amt, team):
     v = amt.get(team.lower())
     return f" · заложено {eur(v)}" if v else ""
+
+
+_OT = None
+
+def owner_teams():
+    """Отборите на собственика: от криптираното синхронизирано копие sync/<хеш>.json (парола SYNC_PASS),
+    а ако това не стане – от тайната NTFY_TEAMS. Връща (малки букви, {малки букви: заложена сума})."""
+    global _OT
+    if _OT is not None:
+        return _OT
+    res = None
+    if os.environ.get("SYNC_PASS"):
+        try:
+            import botstate
+            f = botstate.path()
+            if os.path.exists(f):
+                s = botstate.dec(json.load(open(f, encoding="utf-8")))
+                names, amt = set(), {}
+                for x in s.get("bets", []):
+                    if x[8] != botstate.WON:
+                        names.add(x[0].lower())
+                        if x[7]:
+                            amt[x[0].lower()] = float(x[7])
+                if names:
+                    res = (names, amt)
+                    print("отбори на собственика: от синхронизираното копие (%d)" % len(names))
+        except Exception as e:
+            print("синхронизираното копие не се чете (%s) – ползвам NTFY_TEAMS" % type(e).__name__)
+    _OT = res or parse_teams(os.environ.get("NTFY_TEAMS", ""))
+    return _OT

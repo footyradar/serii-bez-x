@@ -17,12 +17,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Библиотека за криптиране
+        run: pip install -q cryptography
+        continue-on-error: true
       - name: Известие
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           NTFY_TEAMS: ${{ secrets.NTFY_TEAMS }}
+          SYNC_PASS: ${{ secrets.SYNC_PASS }}
           SUBS_KEY: ${{ secrets.SUBS_KEY }}
         run: python -u updater/prematch.py
       - name: Запис на изпратените
