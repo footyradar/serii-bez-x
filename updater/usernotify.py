@@ -26,7 +26,7 @@ st = {x[0]: x for x in new.get("stat", [])}
 morning = (os.environ.get("GITHUB_EVENT_NAME") == "schedule" or os.environ.get("USR_FORCE")) and 7 <= now.hour <= 9 or bool(os.environ.get("USR_FORCE"))
 today = now.strftime("%Y-%m-%d")
 th = [int(v) for v in os.environ.get("NTFY_REACH", "6,8,10,12").split(",") if v.strip().isdigit()]
-mn = int(os.environ.get("NTFY_CAND_MIN", "10"))
+mn = int(os.environ.get("NTFY_CAND_MIN", "11"))
 cand = []
 if morning and os.environ.get("NTFY_CAND", "true") != "false":
     days = {today, (now + timedelta(days=1)).strftime("%Y-%m-%d")}

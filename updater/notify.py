@@ -58,7 +58,7 @@ def candidates():
     now = datetime.now(ZoneInfo("Europe/Vienna"))
     if not os.environ.get("CAND_FORCE") and not 7 <= now.hour <= 9:
         return
-    mn = int(os.environ.get("NTFY_CAND_MIN", "10"))
+    mn = int(os.environ.get("NTFY_CAND_MIN", "11"))
     days = {now.strftime("%Y-%m-%d"), (now + timedelta(days=1)).strftime("%Y-%m-%d")}
     site = json.load(open("data/site.json", encoding="utf-8"))
     rows = []
