@@ -195,7 +195,7 @@ def handle(d, chat, text, kn, uid=0):
         return "Още нямаш записани отбори. Пиши /teams Отбор1|Отбор2"
     if cmd in ("/kandidati", "/candidates", "/k"):
         try:
-            n = int(arg.strip()) if arg.strip() else int(os.environ.get("NTFY_CAND_MIN", "11"))
+            n = int(arg.strip()) if arg.strip() else int(os.environ.get("NTFY_CAND_MIN", "10"))
         except ValueError:
             n = 10
         return cand_text(max(0, min(n, 40)))
