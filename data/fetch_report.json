@@ -1,7 +1,7 @@
 {
- "_време": "2026-12-26T09:44:57Z",
- "Premier League": "ОК: 380 мача (football-data.org)",
- "Championship": "ОК: 552 мача (football-data.org)",
+ "_време": "2026-12-26T12:54:37Z",
+ "Premier League": "ОК: 379 мача (football-data.org)",
+ "Championship": "ОК: 550 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
  "Bundesliga": "ОК: 306 мача (football-data.org)",
  "Serie A": "ОК: 380 мача (football-data.org)",
@@ -40,6 +40,10 @@
  "Sweden Allsvenskan": "ОК: 240 мача, 0 предстоящи",
  "Switzerland Super League": "ОК: 107 мача, 6 предстоящи",
  "USA MLS": "ОК: 538 мача, 1 предстоящи",
- "odds": "от кеш: 148 мача",
- "несвързани_коефициенти": []
+ "odds": "The Odds API: 149 мача",
+ "несвързани_коефициенти": [
+  "Premier League: Aston Villa - Leeds United",
+  "Championship: Bolton Wanderers - Burnley",
+  "Championship: Sheffield United - Middlesbrough"
+ ]
 }
