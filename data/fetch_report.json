@@ -1,5 +1,5 @@
 {
- "_време": "2026-12-27T03:56:01Z",
+ "_време": "2026-12-27T07:00:13Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
@@ -40,26 +40,6 @@
  "Sweden Allsvenskan": "ОК: 240 мача, 0 предстоящи",
  "Switzerland Super League": "ОК: 107 мача, 6 предстоящи",
  "USA MLS": "ОК: 538 мача, 1 предстоящи",
- "odds": "от кеш: 149 мача",
- "несвързани_коефициенти": [
-  "Premier League: Aston Villa - Leeds United",
-  "Premier League: Tottenham Hotspur - Bournemouth",
-  "Premier League: Ipswich Town - Brentford",
-  "Premier League: Fulham - Brighton and Hove Albion",
-  "Premier League: Everton - Sunderland",
-  "Premier League: Hull City - Liverpool",
-  "Premier League: Newcastle United - Manchester City",
-  "Championship: Bolton Wanderers - Burnley",
-  "Championship: Sheffield United - Middlesbrough",
-  "Championship: Blackburn Rovers - Birmingham City",
-  "Championship: Queens Park Rangers - Bristol City",
-  "Championship: Cardiff City - Millwall",
-  "Championship: Charlton Athletic - Southampton",
-  "Championship: Preston North End - Derby County",
-  "Championship: Lincoln City - West Bromwich Albion",
-  "Championship: West Ham United - Norwich City",
-  "Championship: Portsmouth - Watford",
-  "Championship: Stoke City - Wrexham AFC",
-  "Championship: Wolverhampton Wanderers - Swansea City"
- ]
+ "odds": "The Odds API: 131 мача",
+ "несвързани_коефициенти": []
 }
