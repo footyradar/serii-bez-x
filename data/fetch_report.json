@@ -1,5 +1,5 @@
 {
- "_време": "2026-12-27T14:41:43Z",
+ "_време": "2026-12-27T15:41:06Z",
  "Premier League": "ОК: 379 мача (football-data.org)",
  "Championship": "ОК: 552 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
@@ -7,7 +7,7 @@
  "Serie A": "ОК: 380 мача (football-data.org)",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 306 мача (football-data.org)",
- "Primeira Liga": "ОК: 306 мача (football-data.org)",
+ "Primeira Liga": "ОК: 305 мача (football-data.org)",
  "Brasileirao": "ОК: 380 мача (football-data.org)",
  "fixtures.csv": "редове: 96, по Div: B1=9, E0=10, E1=12, E2=12, E3=12, EC=12, I2=10, P1=4, SC0=6, SC1=3, SC2=3, SC3=3",
  "League One": "ОК: 232 мача, 12 предстоящи",
@@ -42,6 +42,7 @@
  "USA MLS": "ОК: 538 мача, 1 предстоящи",
  "odds": "от кеш: 131 мача",
  "несвързани_коефициенти": [
-  "Premier League: Coventry City - Chelsea"
+  "Premier League: Coventry City - Chelsea",
+  "Primeira Liga: Santa Clara - CF Estrela"
  ]
 }
