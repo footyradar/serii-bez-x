@@ -1,7 +1,7 @@
 {
- "_време": "2026-12-29T18:59:25Z",
- "Premier League": "ОК: 380 мача (football-data.org)",
- "Championship": "ОК: 551 мача (football-data.org)",
+ "_време": "2026-12-29T21:48:38Z",
+ "Premier League": "ОК: 379 мача (football-data.org)",
+ "Championship": "ОК: 549 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
  "Bundesliga": "ОК: 306 мача (football-data.org)",
  "Serie A": "ОК: 380 мача (football-data.org)",
@@ -42,7 +42,22 @@
  "USA MLS": "ОК: 538 мача, 1 предстоящи",
  "odds": "от кеш: 136 мача",
  "несвързани_коефициенти": [
+  "Premier League: Tottenham Hotspur - Brighton and Hove Albion",
+  "Premier League: Hull City - Leeds United",
+  "Premier League: Everton - Manchester City",
   "Championship: Wrexham AFC - Blackburn Rovers",
-  "Primeira Liga: Casa Pia - Famalicão"
+  "Championship: Middlesbrough - Bolton Wanderers",
+  "Championship: Bristol City - Stoke City",
+  "Championship: Burnley - Lincoln City",
+  "Championship: Norwich City - Charlton Athletic",
+  "Championship: Derby County - Sheffield United",
+  "Championship: Millwall - Portsmouth",
+  "Championship: West Bromwich Albion - Preston North End",
+  "Championship: Swansea City - Queens Park Rangers",
+  "Championship: Watford - Wolverhampton Wanderers",
+  "Championship: Birmingham City - Cardiff City",
+  "Championship: Southampton - West Ham United",
+  "Primeira Liga: Casa Pia - Famalicão",
+  "Primeira Liga: Benfica - Sporting Lisbon"
  ]
 }
