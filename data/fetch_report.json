@@ -1,13 +1,13 @@
 {
- "_време": "2026-12-29T15:55:40Z",
+ "_време": "2026-12-29T18:59:25Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
- "Championship": "ОК: 552 мача (football-data.org)",
+ "Championship": "ОК: 551 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
  "Bundesliga": "ОК: 306 мача (football-data.org)",
  "Serie A": "ОК: 380 мача (football-data.org)",
  "Ligue 1": "ОК: 306 мача (football-data.org)",
  "Eredivisie": "ОК: 306 мача (football-data.org)",
- "Primeira Liga": "ОК: 306 мача (football-data.org)",
+ "Primeira Liga": "ОК: 305 мача (football-data.org)",
  "Brasileirao": "ОК: 380 мача (football-data.org)",
  "fixtures.csv": "редове: 58, по Div: E0=10, E1=12, E2=12, E3=12, EC=3, P1=3, SC0=6",
  "League One": "ОК: 244 мача, 12 предстоящи",
@@ -40,6 +40,9 @@
  "Sweden Allsvenskan": "ОК: 240 мача, 0 предстоящи",
  "Switzerland Super League": "ОК: 107 мача, 6 предстоящи",
  "USA MLS": "ОК: 538 мача, 1 предстоящи",
- "odds": "The Odds API: 136 мача",
- "несвързани_коефициенти": []
+ "odds": "от кеш: 136 мача",
+ "несвързани_коефициенти": [
+  "Championship: Wrexham AFC - Blackburn Rovers",
+  "Primeira Liga: Casa Pia - Famalicão"
+ ]
 }
