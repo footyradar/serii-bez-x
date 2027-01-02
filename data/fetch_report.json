@@ -1,5 +1,5 @@
 {
- "_време": "2027-01-01T21:43:19Z",
+ "_време": "2027-01-02T01:04:01Z",
  "Premier League": "ОК: 380 мача (football-data.org)",
  "Championship": "ОК: 551 мача (football-data.org)",
  "La Liga": "ОК: 380 мача (football-data.org)",
@@ -40,9 +40,8 @@
  "Sweden Allsvenskan": "ОК: 240 мача, 0 предстоящи",
  "Switzerland Super League": "ОК: 107 мача, 6 предстоящи",
  "USA MLS": "ОК: 538 мача, 1 предстоящи",
- "odds": "от кеш: 131 мача",
+ "odds": "The Odds API: 118 мача",
  "несвързани_коефициенти": [
-  "Championship: Millwall - Wolverhampton Wanderers",
   "Brasileirao: Atletico Mineiro - Juventude",
   "Brasileirao: Atletico Paranaense - Santos",
   "Brasileirao: Sao Paulo - Bahia",
